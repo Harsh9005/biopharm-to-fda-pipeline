@@ -13,7 +13,7 @@ Each stage carries one tag that shows how teams run it in practice. **`[AUTO]`**
 
 ## Explore the eight stages in your browser
 
-To inspect all eight stages and their handoff gates hands-on, open [journey-explorer.html](journey-explorer.html) in any browser. No local server or web link is needed. This offline explorer holds four tabs that let you test every core rule directly.
+Try the [live interactive explorer](https://harsh9005.github.io/biopharm-to-fda-pipeline/) directly in your browser. You can also open [journey-explorer.html](journey-explorer.html) locally with no server or web link needed. This four-tab explorer lets you test every core rule directly.
 
 1. **End-to-End 8-Stage Map.** Click any stage card to inspect inputs, equations, Python files, and regulatory roles.
 2. **Live BCS and DCS Classifier.** Move the sliders to plot a drug live on the Butler–Dressman five-region log-log map (`I`, `IIa`, `IIb`, `III`, `IV`) and see `Do`, `D/S`, `An`, and `SLAD` update immediately.
@@ -111,6 +111,7 @@ The folder tree below shows where each script, figure, data table, and citation 
 ```text
 biopharm-to-fda-pipeline/
 ├── README.md                          # Overview, Mermaid flowchart, benchmarks, figures
+├── index.html                         # GitHub Pages landing redirect to journey-explorer.html
 ├── journey-explorer.html              # Offline interactive 4-tab browser explorer
 ├── run_pipeline.py                    # Single-command CLI executing all 3 scenarios
 ├── src/biopharm_to_fda/
