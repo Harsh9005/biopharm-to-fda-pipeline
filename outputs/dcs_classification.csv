@@ -1,0 +1,6 @@
+drug_name,scenario_id,bcs_class,dcs_class,dose_mg,solubility_fassif_mg_ml,d_over_s_ml,peff_1e4_cm_s,slad_mg
+Solubra-200 (ASD Tablet),solubra_200_nce,BCS II,DCS IIb,200.0,0.04,5000.0,3.4,92.88
+Clearol-50 (IR Generic Tablet),clearol_50_anda,BCS I,DCS I,50.0,4.99997,10.0,4.2,14342.4
+Duramat-100 ER (Matrix Tablet),duramat_100_505b2,BCS II,DCS IIa,100.0,0.16,625.0,3.8,415.25
+Permea-25 (DCS III Probe),reference_probe,BCS III,DCS III,25.0,2.2,11.36,0.45,1100.0
+DualLim-150 (DCS IV Probe),reference_probe,BCS IV,DCS IV,150.0,0.05,3000.0,0.4,25.0

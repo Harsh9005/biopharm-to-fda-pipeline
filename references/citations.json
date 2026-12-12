@@ -1,0 +1,1004 @@
+{
+  "searched_on": "2026-12-12",
+  "override": "\u26a0 literature-tool-override",
+  "peer_reviewed_papers": [
+    {
+      "ref_num": 1,
+      "bib_key": "damre2025_1",
+      "authors": [
+        "Anagha Damre",
+        "Aniruddha Banerjee"
+      ],
+      "year": 2025,
+      "title": "Application of Physiologically Based Biopharmaceutics Modeling (PBBM) to Establish Clinically Relevant Dissolution Specifications for a Prolonged Release Tablet Formulation of Verapamil, a BCS Class I Drug",
+      "journal": "AAPS PharmSciTech",
+      "volume": "26",
+      "issue": "5",
+      "pages": "163",
+      "doi": "10.1208/s12249-025-03156-x",
+      "study_type": "original",
+      "claim_ids": [
+        "c2",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 2,
+      "bib_key": "bhattiprolu2022_2",
+      "authors": [
+        "Adithya Karthik Bhattiprolu",
+        "Sivacharan Kollipara",
+        "Tausif Ahmed",
+        "Rajkumar Boddu",
+        "Siddharth Chachad"
+      ],
+      "year": 2022,
+      "title": "Utility of Physiologically Based Biopharmaceutics Modeling (PBBM) in Regulatory Perspective: Application to Supersede f2, Enabling Biowaivers & Creation of Dissolution Safe Space",
+      "journal": "Journal of Pharmaceutical Sciences",
+      "volume": "111",
+      "issue": "12",
+      "pages": "3397-3410",
+      "doi": "10.1016/j.xphs.2022.09.003",
+      "study_type": "original",
+      "claim_ids": [
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 3,
+      "bib_key": "wu2023_3",
+      "authors": [
+        "Di Wu",
+        "Maitri Sanghavi",
+        "Sivacharan Kollipara",
+        "Tausif Ahmed",
+        "Anuj K Saini",
+        "Tycho Heimbach"
+      ],
+      "year": 2023,
+      "title": "Physiologically Based Pharmacokinetics Modeling in Biopharmaceutics: Case Studies for Establishing the Bioequivalence Safe Space for Innovator and Generic Drugs",
+      "journal": "Pharmaceutical Research",
+      "volume": "40",
+      "issue": "2",
+      "pages": "337-357",
+      "doi": "10.1007/s11095-022-03319-6",
+      "study_type": "review",
+      "claim_ids": [
+        "c5"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 4,
+      "bib_key": "morrow2026_4",
+      "authors": [
+        "Thomas Morrow",
+        "Nicole Jarvi",
+        "Madeline Halota",
+        "Cheng Sun",
+        "Prapti Kafle",
+        "Rachel King",
+        "Grace Okoh",
+        "Sanjaykumar Patel",
+        "Tycho Heimbach"
+      ],
+      "year": 2026,
+      "title": "Guiding the Molnupiravir Tablet Formulation Using Physiologically Based Biopharmaceutics Modeling and Successfully Establishing Dissolution Safe Space",
+      "journal": "The AAPS Journal",
+      "volume": "28",
+      "issue": "4",
+      "pages": "116",
+      "doi": "10.1208/s12248-026-01249-4",
+      "study_type": "original",
+      "claim_ids": [
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 5,
+      "bib_key": "bi2025_5",
+      "authors": [
+        "Fulin Bi",
+        "Yan Lin",
+        "Baohong Zhang",
+        "Zishan Chen",
+        "Jixia Li",
+        "Tong Yuan",
+        "Jin Yang"
+      ],
+      "year": 2025,
+      "title": "Establishing clinically relevant dissolution specifications for prodrug bioequivalence risk assessment: Integration of a dissolution/permeation system with physiologically based biopharmaceutics modeling in abiraterone acetate",
+      "journal": "European Journal of Pharmaceutics and Biopharmaceutics",
+      "volume": "216",
+      "issue": null,
+      "pages": "114857",
+      "doi": "10.1016/j.ejpb.2025.114857",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 6,
+      "bib_key": "shokhin2026_6",
+      "authors": [
+        "I. E. Shokhin"
+      ],
+      "year": 2026,
+      "title": "Mathematical and regulatory limitations of the similarity factor f2 under incomplete dissolution: analysis of the ICH M13B guideline and applicability of alternative metrics",
+      "journal": "Drug development & registration",
+      "volume": null,
+      "issue": null,
+      "pages": null,
+      "doi": "10.33380/2305-2066-2026-15-4-2477",
+      "study_type": "guideline",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 7,
+      "bib_key": "abend2022_7",
+      "authors": [
+        "Andreas M. Abend",
+        "Limin Zhang",
+        "Emilija Fredro-Kumbaradzi",
+        "Thomas Hoffelder",
+        "Michael J. Cohen",
+        "Om Anand",
+        "Poonam Delvadia",
+        "Haritha Mandula",
+        "Zhen Zhang",
+        "Evangelos Kotzagiorgis",
+        "Susan Lum",
+        "Victor Gomes Pereira",
+        "Amy Barker",
+        "David Lavrich",
+        "Johannes Kraemer",
+        "Sandra Sharp-Suarez"
+      ],
+      "year": 2022,
+      "title": "Current Approaches for Dissolution Similarity Assessment, Requirements, and Global Expectations",
+      "journal": "The AAPS Journal",
+      "volume": "24",
+      "issue": "3",
+      "pages": "50",
+      "doi": "10.1208/s12248-022-00691-4",
+      "study_type": "original",
+      "claim_ids": [
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 8,
+      "bib_key": "kollipara2024_8",
+      "authors": [
+        "Sivacharan Kollipara",
+        "Tausif Ahmed",
+        "Mahendra Chougule",
+        "Chakravarthi Guntupalli",
+        "Praveen Sivadasu"
+      ],
+      "year": 2024,
+      "title": "Conventional vs Mechanistic IVIVC: A Comparative Study in Establishing Dissolution Safe Space for Extended Release Formulations",
+      "journal": "AAPS PharmSciTech",
+      "volume": "25",
+      "issue": "5",
+      "pages": "118",
+      "doi": "10.1208/s12249-024-02819-5",
+      "study_type": "original",
+      "claim_ids": [
+        "c4",
+        "c5"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 9,
+      "bib_key": "anand2022_9",
+      "authors": [
+        "Om Anand",
+        "Xavier J. H. Pepin",
+        "Vidula Kolhatkar",
+        "Paul Seo"
+      ],
+      "year": 2022,
+      "title": "The Use of Physiologically Based Pharmacokinetic Analyses\u2014in Biopharmaceutics Applications -Regulatory and Industry Perspectives",
+      "journal": "Pharmaceutical Research",
+      "volume": "39",
+      "issue": "8",
+      "pages": "1681-1700",
+      "doi": "10.1007/s11095-022-03280-4",
+      "study_type": "review",
+      "claim_ids": [
+        "c5"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 10,
+      "bib_key": "kourentas2023_10",
+      "authors": [
+        "Alexandros Kourentas",
+        "Monika Gajewska",
+        "Wen Lin",
+        "Sundeep S. Dhareshwar",
+        "Caroline Steib-Lauer",
+        "Swarupa Kulkarni",
+        "Stefan Hirsch",
+        "Tycho Heimbach",
+        "Martin Mueller-Zsigmondy"
+      ],
+      "year": 2023,
+      "title": "Establishing the Safe Space via Physiologically Based Biopharmaceutics Modeling. Case Study: Fevipiprant/QAW039",
+      "journal": "The AAPS Journal",
+      "volume": "25",
+      "issue": "1",
+      "pages": "25",
+      "doi": "10.1208/s12248-023-00787-5",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 11,
+      "bib_key": "rosenberger2018_11",
+      "authors": [
+        "Julian Rosenberger",
+        "James Butler",
+        "Jennifer Dressman"
+      ],
+      "year": 2018,
+      "title": "A Refined Developability Classification System",
+      "journal": "Journal of Pharmaceutical Sciences",
+      "volume": "107",
+      "issue": "8",
+      "pages": "2020-2032",
+      "doi": "10.1016/j.xphs.2018.03.030",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 12,
+      "bib_key": "huzjak2024_12",
+      "authors": [
+        "T. Huzjak",
+        "O. Jakasanovski",
+        "K. Berginc",
+        "V. Pu\u017e",
+        "K. Zajc-Kreft",
+        "\u017d. Jeraj",
+        "B. Jankovi\u0107"
+      ],
+      "year": 2024,
+      "title": "Overcoming drug impurity challenges in amorphous solid dispersion with rational development of biorelevant dissolution-permeation method",
+      "journal": "European Journal of Pharmaceutical Sciences",
+      "volume": "192",
+      "issue": null,
+      "pages": "106655",
+      "doi": "10.1016/j.ejps.2023.106655",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 13,
+      "bib_key": "heimbach2019_13",
+      "authors": [
+        "Tycho Heimbach",
+        "Sandra Suarez-Sharp",
+        "Maziar Kakhi",
+        "Nico Holmstock",
+        "Andr\u00e9s Olivares-Morales",
+        "Xavier Pepin",
+        "Erik Sj\u00f6gren",
+        "Eleftheria Tsakalozou",
+        "Paul Seo",
+        "Min Li",
+        "Xinyuan Zhang",
+        "Ho-Pi Lin",
+        "Timothy Montague",
+        "Amitava Mitra",
+        "Denise Morris",
+        "Nikunjkumar Patel",
+        "Filippos Kesisoglou"
+      ],
+      "year": 2019,
+      "title": "Dissolution and Translational Modeling Strategies Toward Establishing an In Vitro-In Vivo Link\u2014a Workshop Summary Report",
+      "journal": "The AAPS Journal",
+      "volume": "21",
+      "issue": "2",
+      "pages": "29",
+      "doi": "10.1208/s12248-019-0298-x",
+      "study_type": "original",
+      "claim_ids": [
+        "c2",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 14,
+      "bib_key": "charalabidis2019_14",
+      "authors": [
+        "Aggelos Charalabidis",
+        "Maria Sfouni",
+        "Christel Bergstr\u00f6m",
+        "Panos. Macheras"
+      ],
+      "year": 2019,
+      "title": "The Biopharmaceutics Classification System (BCS) and the Biopharmaceutics Drug Disposition Classification System (BDDCS): Beyond guidelines",
+      "journal": "International Journal of Pharmaceutics",
+      "volume": "566",
+      "issue": null,
+      "pages": "264-281",
+      "doi": "10.1016/j.ijpharm.2019.05.041",
+      "study_type": "guideline",
+      "claim_ids": [
+        "c1",
+        "c5"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 15,
+      "bib_key": "yang2024_15",
+      "authors": [
+        "Ruwei Yang",
+        "Yaqi Lin",
+        "Kaifeng Chen",
+        "Jie Huang",
+        "Shuang Yang",
+        "An Yao",
+        "Xiaoyan Yang",
+        "Deqing Lei",
+        "Jing Xiao",
+        "Guoping Yang",
+        "Qi Pei"
+      ],
+      "year": 2024,
+      "title": "Establishing Virtual Bioequivalence and Clinically Relevant Specifications for Omeprazole Enteric-Coated Capsules by Incorporating Dissolution Data in PBPK Modeling",
+      "journal": "The AAPS Journal",
+      "volume": "26",
+      "issue": "4",
+      "pages": "82",
+      "doi": "10.1208/s12248-024-00956-0",
+      "study_type": "original",
+      "claim_ids": [
+        "c2",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 16,
+      "bib_key": "bi2024_16",
+      "authors": [
+        "Fulin Bi",
+        "Tong Yuan",
+        "Baohong Zhang",
+        "Jixia Li",
+        "Yan Lin",
+        "Jin Yang"
+      ],
+      "year": 2024,
+      "title": "Establishment of Biopredictive Dissolution and Bioequivalence Safe Space Using the Physiologically Based Biopharmaceutics Modeling for Tacrolimus Extended-Release Capsules",
+      "journal": "AAPS PharmSciTech",
+      "volume": "26",
+      "issue": "1",
+      "pages": "13",
+      "doi": "10.1208/s12249-024-03006-2",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 17,
+      "bib_key": "tsume2017_17",
+      "authors": [
+        "Yasuhiro Tsume",
+        "Kazuki Matsui",
+        "Amanda L. Searls",
+        "Susumu Takeuchi",
+        "Gregory E. Amidon",
+        "Duxin Sun",
+        "Gordon L. Amidon"
+      ],
+      "year": 2017,
+      "title": "The impact of supersaturation level for oral absorption of BCS class IIb drugs, dipyridamole and ketoconazole, using in vivo predictive dissolution system: Gastrointestinal Simulator (GIS)",
+      "journal": "European Journal of Pharmaceutical Sciences",
+      "volume": "102",
+      "issue": null,
+      "pages": "126-139",
+      "doi": "10.1016/j.ejps.2017.02.042",
+      "study_type": "[open]",
+      "claim_ids": [
+        "c1"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 18,
+      "bib_key": "liu2024_18",
+      "authors": [
+        "Shaobo Liu",
+        "Xiaoyu Cai",
+        "Meiyu Shen",
+        "Yi Tsong"
+      ],
+      "year": 2024,
+      "title": "In vitro dissolution profile comparison using bootstrap bias corrected similarity factor, f 2",
+      "journal": "Journal of Biopharmaceutical Statistics",
+      "volume": "34",
+      "issue": "1",
+      "pages": "78-89",
+      "doi": "10.1080/10543406.2023.2171429",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 19,
+      "bib_key": "silva2020_19",
+      "authors": [
+        "J\u00e9ssica Domingos da Silva",
+        "Val\u00e9ria Pereira de Sousa",
+        "Lucio Mendes Cabral",
+        "Marcelo Gomes Davan\u00e7o",
+        "Jessica Meulman",
+        "Patr\u00edcia de Oliveira Carvalho",
+        "Daniel Rossi Campos"
+      ],
+      "year": 2020,
+      "title": "In Vitro\u2013In Vivo Correlation for Desvenlafaxine Succinate Monohydrate Extended Release Tablets",
+      "journal": "AAPS PharmSciTech",
+      "volume": "21",
+      "issue": "5",
+      "pages": "195",
+      "doi": "10.1208/s12249-020-01740-x",
+      "study_type": "original",
+      "claim_ids": [
+        "c2",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 20,
+      "bib_key": "paixo2025_20",
+      "authors": [
+        "Paulo Paix\u00e3o",
+        "Zvonimir Petric",
+        "Jos\u00e9 A. G. Morais"
+      ],
+      "year": 2025,
+      "title": "Physiologically Based Biopharmaceutics Model of Apixaban for Biopharmaceutics Risk Assessment",
+      "journal": "Pharmaceutics",
+      "volume": "17",
+      "issue": "3",
+      "pages": "382",
+      "doi": "10.3390/pharmaceutics17030382",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 21,
+      "bib_key": "butler2010_21",
+      "authors": [
+        "James M. Butler",
+        "Jennifer B. Dressman"
+      ],
+      "year": 2010,
+      "title": "The Developability Classification System: Application of Biopharmaceutics Concepts to Formulation Development",
+      "journal": "Journal of Pharmaceutical Sciences",
+      "volume": "99",
+      "issue": "12",
+      "pages": "4940-4954",
+      "doi": "10.1002/jps.22217",
+      "study_type": "[open]",
+      "claim_ids": [
+        "c1"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 22,
+      "bib_key": "tsakalozou2023_22",
+      "authors": [
+        "Eleftheria Tsakalozou",
+        "Mohamed-Eslam F. Mohamed",
+        "Sebastian Polak",
+        "Tycho Heimbach"
+      ],
+      "year": 2023,
+      "title": "Applications of Modeling and Simulation Approaches in Support of Drug Product Development of Oral Dosage Forms and Locally Acting Drug Products: a Symposium Summary",
+      "journal": "The AAPS Journal",
+      "volume": "25",
+      "issue": "6",
+      "pages": "96",
+      "doi": "10.1208/s12248-023-00862-x",
+      "study_type": "original",
+      "claim_ids": [
+        "c5"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 23,
+      "bib_key": "zhao2025_23",
+      "authors": [
+        "Chenshuang Zhao",
+        "Chaozhuang Shen",
+        "Yumeng Xiao",
+        "Ling Wang"
+      ],
+      "year": 2025,
+      "title": "Virtual Bioequivalence Assessment and Dissolution Safe Space Exploration for Fixed-Dose Metformin\u2013Glyburide Tablet Using Physiologically Based Biopharmaceutics Modeling",
+      "journal": "Pharmaceutics",
+      "volume": "17",
+      "issue": "10",
+      "pages": "1352",
+      "doi": "10.3390/pharmaceutics17101352",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 24,
+      "bib_key": "zarzosofoj2025_24",
+      "authors": [
+        "Javier Zarzoso-Foj",
+        "Marina Cuquerella-Gilabert",
+        "Matilde Merino-Sanjuan",
+        "Javier Reig-Lopez",
+        "V\u00edctor Mangas-Sanju\u00e1n",
+        "Alfredo Garcia-Arieta"
+      ],
+      "year": 2025,
+      "title": "Physiologically-Based Biopharmaceutics Modeling for Ibuprofen: Identifying Key Formulation Parameter and Virtual Bioequivalence Assessment",
+      "journal": "Pharmaceutics",
+      "volume": "17",
+      "issue": "4",
+      "pages": "408",
+      "doi": "10.3390/pharmaceutics17040408",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 25,
+      "bib_key": "pawar2023_25",
+      "authors": [
+        "Gopal Pawar",
+        "Fang Wu",
+        "Liang Zhao",
+        "Lanyan Fang",
+        "Gilbert J. Burckart",
+        "Kairui Feng",
+        "Youssef M. Mousa",
+        "Abdullah Al Shoyaib",
+        "Marie-Christine Jones",
+        "Hannah K. Batchelor"
+      ],
+      "year": 2023,
+      "title": "Integration of Biorelevant Pediatric Dissolution Methodology into PBPK Modeling to Predict In Vivo Performance and Bioequivalence of Generic Drugs in Pediatric Populations: a Carbamazepine Case Study",
+      "journal": "The AAPS Journal",
+      "volume": "25",
+      "issue": "4",
+      "pages": "67",
+      "doi": "10.1208/s12248-023-00826-1",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 26,
+      "bib_key": "mehta2023_26",
+      "authors": [
+        "M. Mehta",
+        "J.E. Polli",
+        "P. Seo",
+        "S. Bhoopathy",
+        "K. Berginc",
+        "K. Kristan",
+        "J. Cook",
+        "J.B. Dressman",
+        "H. Mandula",
+        "U. Munshi",
+        "R. Shanker",
+        "D.A. Volpe",
+        "J. Gordon",
+        "S. Veerasingham",
+        "J. Welink",
+        "S. Almeida",
+        "P. Gonzalez",
+        "D. Painter",
+        "Y.C. Tsang",
+        "J. Vaidyanathan",
+        "R. Velagapudi"
+      ],
+      "year": 2023,
+      "title": "Drug Permeability - Best Practices for Biopharmaceutics Classification System (BCS)-Based Biowaivers: A workshop Summary Report",
+      "journal": "Journal of Pharmaceutical Sciences",
+      "volume": "112",
+      "issue": "7",
+      "pages": "1749-1762",
+      "doi": "10.1016/j.xphs.2023.04.016",
+      "study_type": "original",
+      "claim_ids": [
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 27,
+      "bib_key": "barbosa2026_27",
+      "authors": [
+        "Laura Carvajal Barbosa",
+        "Sandra Milena Echeverry",
+        "Diana Marcela Arag\u00f3n"
+      ],
+      "year": 2026,
+      "title": "Development of a Predictive Flow Through Cell Dissolution Method for Carbamazepine Modified\u2010Release Tablets",
+      "journal": "CPT: Pharmacometrics & Systems Pharmacology",
+      "volume": "15",
+      "issue": "5",
+      "pages": "e70241",
+      "doi": "10.1002/psp4.70241",
+      "study_type": "original",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 28,
+      "bib_key": "bergstrm2013_28",
+      "authors": [
+        "Christel A.S. Bergstr\u00f6m",
+        "Sara B.E. Andersson",
+        "Jonas H. Fagerberg",
+        "Gert Ragnarsson",
+        "Anders Lindahl"
+      ],
+      "year": 2013,
+      "title": "Is the full potential of the biopharmaceutics classification system reached?",
+      "journal": "European Journal of Pharmaceutical Sciences",
+      "volume": "57",
+      "issue": null,
+      "pages": "224-231",
+      "doi": "10.1016/j.ejps.2013.09.010",
+      "study_type": "[open]",
+      "claim_ids": [
+        "c1"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 29,
+      "bib_key": "duan2011_29",
+      "authors": [
+        "John Z. Duan",
+        "Kareen Riviere",
+        "Patrick Marroum"
+      ],
+      "year": 2011,
+      "title": "In Vivo Bioequivalence and In Vitro Similarity Factor (f2) for Dissolution Profile Comparisons of Extended Release Formulations: How and When Do They Match?",
+      "journal": "Pharmaceutical Research",
+      "volume": "28",
+      "issue": "5",
+      "pages": "1144-1156",
+      "doi": "10.1007/s11095-011-0377-x",
+      "study_type": "[open]",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 30,
+      "bib_key": "bransford2020_30",
+      "authors": [
+        "Philip Bransford",
+        "Jack Cook",
+        "Manish Gupta",
+        "Sebastian Haertter",
+        "Handan He",
+        "Rob Ju",
+        "Jitendra Kanodia",
+        "Hans Lennern\u00e4s",
+        "David Lindley",
+        "James E. Polli",
+        "Larissa Wenning",
+        "Yunhui Wu"
+      ],
+      "year": 2020,
+      "title": "ICH M9 Guideline in Development on Biopharmaceutics Classification System-Based Biowaivers: An Industrial Perspective from the IQ Consortium",
+      "journal": "Molecular Pharmaceutics",
+      "volume": "17",
+      "issue": "2",
+      "pages": "361-372",
+      "doi": "10.1021/acs.molpharmaceut.9b01062",
+      "study_type": "guideline",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 31,
+      "bib_key": "shah1998_31",
+      "authors": [
+        "Vinod P. Shah",
+        "Yi Tsong",
+        "Pradeep Sathe",
+        "Jen-Pei Liu"
+      ],
+      "year": 1998,
+      "title": "In Vitro Dissolution Profile Comparison\u2014Statistics and Analysis of the Similarity Factor, f2",
+      "journal": "Pharmaceutical Research",
+      "volume": "15",
+      "issue": "6",
+      "pages": "889-896",
+      "doi": "10.1023/a:1011976615750",
+      "study_type": "[open]",
+      "claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 32,
+      "bib_key": "eriksen2025_32",
+      "authors": [
+        "Jonas Borregaard Eriksen",
+        "Johanna Milsmann",
+        "Martin Brandl",
+        "Annette Bauer-Brandl"
+      ],
+      "year": 2025,
+      "title": "The impact of volume of dissolution medium for biopredictive dissolution/permeation studies of enabling formulations: A comparison of two brands of telmisartan / amlodipine tablets",
+      "journal": "Journal of Pharmaceutical Sciences",
+      "volume": "114",
+      "issue": "2",
+      "pages": "1376-1384",
+      "doi": "10.1016/j.xphs.2024.12.010",
+      "study_type": "original",
+      "claim_ids": [
+        "c2"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 33,
+      "bib_key": "kollipara2023_33",
+      "authors": [
+        "Sivacharan Kollipara",
+        "Adithya Karthik Bhattiprolu",
+        "Rajkumar Boddu",
+        "Tausif Ahmed",
+        "Siddharth Chachad"
+      ],
+      "year": 2023,
+      "title": "Best Practices for Integration of Dissolution Data into Physiologically Based Biopharmaceutics Models (PBBM): A Biopharmaceutics Modeling Scientist Perspective",
+      "journal": "AAPS PharmSciTech",
+      "volume": "24",
+      "issue": "2",
+      "pages": "59",
+      "doi": "10.1208/s12249-023-02521-y",
+      "study_type": "[open]",
+      "claim_ids": [
+        "c5"
+      ],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 34,
+      "bib_key": "abend2018_34",
+      "authors": [
+        "Andreas Abend",
+        "Tycho Heimbach",
+        "Michael Cohen",
+        "Filippos Kesisoglou",
+        "Xavier Pepin",
+        "Sandra Suarez-Sharp"
+      ],
+      "year": 2018,
+      "title": "Dissolution and Translational Modeling Strategies Enabling Patient-Centric Drug Product Development: the M-CERSI Workshop Summary Report",
+      "journal": "The AAPS Journal",
+      "volume": "20",
+      "issue": "3",
+      "pages": "60",
+      "doi": "10.1208/s12248-018-0213-x",
+      "study_type": "[open]",
+      "claim_ids": [],
+      "crossref_verified": true,
+      "retracted": false
+    },
+    {
+      "ref_num": 35,
+      "bib_key": "amidon1995_35",
+      "authors": [
+        "Gordon L. Amidon",
+        "Hans Lennern\u00e4s",
+        "Vinod P. Shah",
+        "John R. Crison"
+      ],
+      "year": 1995,
+      "title": "A Theoretical Basis for a Biopharmaceutic Drug Classification: The Correlation of in Vitro Drug Product Dissolution and in Vivo Bioavailability",
+      "journal": "Pharmaceutical Research",
+      "volume": "12",
+      "issue": "3",
+      "pages": "413-420",
+      "doi": "10.1023/a:1016212804288",
+      "study_type": "original",
+      "claim_ids": [],
+      "crossref_verified": true,
+      "retracted": false
+    }
+  ],
+  "official_us_documents": [
+    {
+      "ref_num": "O1",
+      "slug": "official-nlm-dailymed-beaaf383-730f-4411-b5e7-15c32b53a338-v4",
+      "issuer": "nlm-dailymed",
+      "doc_type": "label",
+      "title": "TELMISARTAN TABLET [CHARTWELL RX, LLC.]",
+      "doc_id": "beaaf383-730f-4411-b5e7-15c32b53a338",
+      "version_or_date": "version 4, effective 2026-12-03, published Dec 07, 2026",
+      "date_read": "2026-12-12",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/beaaf383-730f-4411-b5e7-15c32b53a338.xml",
+      "quote": "The following adverse reactions have been identified during post-approval use of telmisartan tablets.",
+      "disclaimer": null
+    },
+    {
+      "ref_num": "O2",
+      "slug": "official-fda-b118a40d-6b56-cee3-10f6-ded821a97018-v284",
+      "issuer": "fda",
+      "doc_type": "label",
+      "title": "Venclexta (VENETOCLAX) drug label, AbbVie Inc.",
+      "doc_id": "b118a40d-6b56-cee3-10f6-ded821a97018",
+      "version_or_date": "version 284, effective 2026-05-20",
+      "date_read": "2026-12-12",
+      "url": "https://api.fda.gov/drug/label.json?search=set_id%3A%22b118a40d-6b56-cee3-10f6-ded821a97018%22&limit=1",
+      "quote": "No clinically relevant differences in efficacy were observed between patients \u226565 years of age and younger adults.",
+      "disclaimer": "openFDA notice: this labeling \"may not be the labeling on currently distributed products\" (https://open.fda.gov/apis/drug/label/, read 2026-12-02). Read the current label at DailyMed before relying on it."
+    }
+  ]
+}

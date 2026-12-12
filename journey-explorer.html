@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Biopharmaceutics to FDA/EMA Pipeline: Interactive Journey Explorer</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(120deg, #0f172a 0%, #1e3a5f 60%, #0f766e 100%);
+    color: #fff;
+    padding: 28px 24px 22px;
+    border-bottom: 3px solid #14b8a6;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+  header h1 { margin: 0 0 6px; font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin: 0; color: #cbd5e1; max-width: 820px; font-size: 0.96rem; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pill {
+    font-size: 0.76rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.14); color: #f8fafc; border: 1px solid rgba(255,255,255,0.22);
+  }
+  nav.tabs {
+    background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+  }
+  nav.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; }
+  .tab-btn {
+    border: none; background: transparent; padding: 14px 18px; font-size: 0.92rem;
+    font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  main { padding: 22px 0 48px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+  .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .grid-2, .grid-equal { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .card h2 { margin: 0 0 8px; font-size: 1.12rem; }
+  .card h3 { margin: 14px 0 6px; font-size: 0.96rem; color: var(--ink); }
+  .small { font-size: 0.85rem; color: var(--muted); }
+  .stage-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+  }
+  @media (max-width: 820px) { .stage-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stage-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 9px;
+    padding: 11px 12px; cursor: pointer; transition: all 0.15s ease;
+  }
+  .stage-btn:hover { border-color: var(--blue); transform: translateY(-1px); }
+  .stage-btn.selected { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px rgba(29,78,216,0.12); }
+  .stage-num { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+  .stage-title { font-weight: 700; font-size: 0.9rem; margin: 2px 0 6px; color: var(--ink); }
+  .badge {
+    display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
+    padding: 2px 7px; border-radius: 4px; margin-right: 4px;
+  }
+  .b-auto { background: #dcfce7; color: #166534; }
+  .b-lab { background: #e0f2fe; color: #075985; }
+  .b-reg { background: #fef3c7; color: #92400e; }
+  .b-fail { background: var(--red-soft); color: var(--red); }
+  .b-pass { background: #dcfce7; color: #166534; }
+  .ctrl { margin-bottom: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--blue); }
+  .val-mono { font-family: var(--mono); color: var(--blue); }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  @media (max-width: 700px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px;
+  }
+  .kpi .k-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi .k-val { font-family: var(--mono); font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+  .eq {
+    font-family: var(--mono); font-size: 0.82rem; background: #f1f5f9; padding: 9px 11px;
+    border-radius: 6px; border-left: 3px solid var(--blue); overflow-x: auto; margin: 8px 0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; font-weight: 700; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+  .scen-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .scen-btn {
+    border: 1.5px solid var(--border); background: #fff; padding: 8px 14px; border-radius: 8px;
+    font-size: 0.86rem; font-weight: 600; cursor: pointer;
+  }
+  .scen-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  svg { width: 100%; height: auto; display: block; }
+  .note-box {
+    background: var(--amber-soft); border: 1px solid #fde68a; color: #78350f;
+    padding: 10px 13px; border-radius: 8px; font-size: 0.83rem; margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Biopharmaceutics to FDA/EMA Approval: Interactive Journey Explorer</h1>
+    <p>Explore every step from oral molecule preformulation (BCS/DCS) through biorelevant dissolution, automated QC statistics, Level A IVIVC, mechanistic PBPK/PBBM Virtual Bioequivalence Safe Space, Module 3 eCTD CMC assembly, and regulatory approval.</p>
+    <div class="pill-row">
+      <span class="pill">8 Integrated Stages</span>
+      <span class="pill">3 Open Synthetic Benchmarks</span>
+      <span class="pill">RTX 3080 CUDA VBE (N = 2,000 Virtual Subjects)</span>
+      <span class="pill">100% Offline Single-File Explorer</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <button class="tab-btn active" onclick="openTab('tab-journey', this)">1. End-to-End 8-Stage Map</button>
+    <button class="tab-btn" onclick="openTab('tab-bcs', this)">2. Live BCS / DCS Classifier</button>
+    <button class="tab-btn" onclick="openTab('tab-f2', this)">3. Live f1 / f2 &amp; USP &lt;711&gt; Simulator</button>
+    <button class="tab-btn" onclick="openTab('tab-pbbm', this)">4. PBBM Safe Space &amp; Regulatory Pathways</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- TAB 1: END-TO-END 8-STAGE JOURNEY -->
+  <section id="tab-journey" class="panel active">
+    <div class="stage-grid" id="stage-grid"></div>
+    <div class="grid-2">
+      <div class="card" id="stage-detail"></div>
+      <div class="card">
+        <h2>Decision &amp; Automation Architecture</h2>
+        <p class="small">Every step in oral drug development falls into three operational lanes: software-automatable computation (<code>[AUTO]</code>), benchtop laboratory characterization (<code>[WET-LAB]</code>), and clinical/regulatory review (<code>[REG/HUMAN]</code>).</p>
+        <table>
+          <thead><tr><th>Lane</th><th>Role in Pipeline</th><th>Examples</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge b-auto">AUTO</span></td><td>Reproducible Python calculation &amp; dossier assembly</td><td>BCS/DCS, USP &lt;711&gt;, f1/f2 + BCa bootstrap, Wagner-Nelson IVIVC, PBBM VBE, ICH M9, Module 3 draft</td></tr>
+            <tr><td><span class="badge b-lab">WET-LAB</span></td><td>Physical generation of biopharmaceutics data</td><td>pH solubility, FaSSIF/FeSSIF, ASD extrusion/spray drying, USP 1-4, D/P flux, HPLC/UV</td></tr>
+            <tr><td><span class="badge b-reg">REG/HUMAN</span></td><td>Clinical proof, regulatory review, GMP QA sign-off</td><td>First-in-human PK, food/PPI trial, NDA/505(b)(2)/ANDA review, 21 CFR Part 11 CSV</td></tr>
+          </tbody>
+        </table>
+        <div class="note-box">
+          <strong>Regulatory scope note:</strong> Open-source Python automation accelerates R&amp;D, method design, PBBM safe-space mapping, and CMC drafting. Commercial GMP QC batch release and eCTD submission require 21 CFR Part 11 / EU Annex 11 validated software (CSV).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIVE BCS / DCS CLASSIFIER -->
+  <section id="tab-bcs" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Live Butler-Dressman DCS &amp; ICH M9 BCS Map</h2>
+        <p class="small">Adjust dose, biorelevant solubility, intestinal permeability, and particle size. The crosshair updates live across DCS I, IIa (dissolution-rate limited), IIb (solubility limited), III, and IV.</p>
+        <svg id="dcs-svg" viewBox="0 0 560 360"></svg>
+        <div class="eq" id="bcs-eq">Do = Dose / (250 mL * S_min) | D/S = Dose / S_FaSSIF | SLAD = S_FaSSIF * 500 mL * max(1, An)</div>
+      </div>
+      <div class="card">
+        <h2>Input Physicochemical Parameters</h2>
+        <div class="scen-bar">
+          <button class="scen-btn" onclick="presetDCS(200, 0.015, 0.04, 3.4, 35)">Solubra-200 (IIb)</button>
+          <button class="scen-btn" onclick="presetDCS(50, 4.8, 5.0, 4.2, 60)">Clearol-50 (I)</button>
+          <button class="scen-btn" onclick="presetDCS(100, 0.18, 0.16, 3.8, 40)">Duramat-100 (IIa)</button>
+          <button class="scen-btn" onclick="presetDCS(25, 2.2, 2.2, 0.45, 50)">Permea-25 (III)</button>
+        </div>
+        <div class="ctrl"><label>Highest Single Dose (mg) <span class="val-mono" id="v-dose">200</span></label><input type="range" id="s-dose" min="10" max="600" step="5" value="200" oninput="updateDCS()"></div>
+        <div class="ctrl"><label>Min Aqueous Solubility pH 1.2-6.8 (mg/mL) <span class="val-mono" id="v-saq">0.015</span></label><input type="range" id="s-saq" min="-2.3" max="1.0" step="0.05" value="-1.82" oninput="updateDCS()"></div>
+        <div class="ctrl"><label>FaSSIF Biorelevant Solubility (mg/mL) <span class="val-mono" id="v-sfa">0.040</span></label><input type="range" id="s-sfa" min="-2.3" max="1.0" step="0.05" value="-1.40" oninput="updateDCS()"></div>
+        <div class="ctrl"><label>Human Jejunal Peff (x10^-4 cm/s) <span class="val-mono" id="v-peff">3.40</span></label><input type="range" id="s-peff" min="0.2" max="6.0" step="0.05" value="3.40" oninput="updateDCS()"></div>
+        <div class="ctrl"><label>API Particle Size D90 (um) <span class="val-mono" id="v-d90">35</span></label><input type="range" id="s-d90" min="5" max="200" step="5" value="35" oninput="updateDCS()"></div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="k-lbl">BCS Class</div><div class="k-val" id="o-bcs">BCS II</div></div>
+          <div class="kpi"><div class="k-lbl">DCS Class</div><div class="k-val" id="o-dcs">DCS IIb</div></div>
+          <div class="kpi"><div class="k-lbl">D/S (mL)</div><div class="k-val" id="o-ds">5000</div></div>
+          <div class="kpi"><div class="k-lbl">SLAD (mg)</div><div class="k-val" id="o-slad">92.9</div></div>
+        </div>
+        <div id="dcs-advice" class="small"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LIVE F1/F2 & USP 711 SIMULATOR -->
+  <section id="tab-f2" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Dissolution Profile Comparison &amp; FDA/EMA Guardrails</h2>
+        <p class="small">Shift the Test batch release speed (Weibull td), shape (beta), or early batch %RSD to observe real-time 85% plateau truncation, Moore-Flanner f1/f2, and automatic BCa bootstrap escalation.</p>
+        <svg id="f2-svg" viewBox="0 0 560 320"></svg>
+        <div class="eq">f2 = 50 * log10( [1 + (1/n) * sum((R_t - T_t)^2)]^(-0.5) * 100 )  |  Similar if f2 >= 50 (<=10% mean diff)</div>
+      </div>
+      <div class="card">
+        <h2>Test Batch &amp; Variability Controls</h2>
+        <div class="ctrl"><label>Test Weibull td (min) [Ref = 19 min] <span class="val-mono" id="v-td">23</span></label><input type="range" id="s-td" min="6" max="45" step="1" value="23" oninput="updateF2()"></div>
+        <div class="ctrl"><label>Test Weibull Shape beta [Ref = 1.25] <span class="val-mono" id="v-beta">1.25</span></label><input type="range" id="s-beta" min="0.7" max="2.2" step="0.05" value="1.25" oninput="updateF2()"></div>
+        <div class="ctrl"><label>First-Point %RSD (t = 10 min, limit <=20%) <span class="val-mono" id="v-rsd1">16%</span></label><input type="range" id="s-rsd1" min="4" max="32" step="1" value="16" oninput="updateF2()"></div>
+        <div class="ctrl"><label>Later-Point %RSD (t >= 15 min, limit <=10%) <span class="val-mono" id="v-rsd2">7%</span></label><input type="range" id="s-rsd2" min="2" max="18" step="1" value="7" oninput="updateF2()"></div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="k-lbl">f1 (<=15)</div><div class="k-val" id="o-f1">--</div></div>
+          <div class="kpi"><div class="k-lbl">f2 (>=50)</div><div class="k-val" id="o-f2">--</div></div>
+          <div class="kpi"><div class="k-lbl">Points Kept</div><div class="k-val" id="o-pts">--</div></div>
+          <div class="kpi"><div class="k-lbl">Verdict</div><div class="k-val" id="o-verdict">--</div></div>
+        </div>
+        <h3>FDA / EMA Guardrail Audit</h3>
+        <div id="f2-guardrails" class="small"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PBBM SAFE SPACE & REGULATORY PATHWAYS -->
+  <section id="tab-pbbm" class="panel">
+    <div class="scen-bar">
+      <button class="scen-btn active" onclick="selectScenario('solubra', this)">Solubra-200 (BCS IIb ASD -> NDA 505(b)(1))</button>
+      <button class="scen-btn" onclick="selectScenario('duramat', this)">Duramat-100 ER (BCS IIa -> 505(b)(2) + Level A IVIVC)</button>
+      <button class="scen-btn" onclick="selectScenario('clearol', this)">Clearol-50 (BCS I -> ANDA 505(j) + ICH M9 Biowaiver)</button>
+    </div>
+    <div class="grid-equal">
+      <div class="card">
+        <h2 id="pbbm-title">Virtual Bioequivalence Safe Space (N = 2,000, RTX 3080 CUDA)</h2>
+        <p class="small" id="pbbm-subtitle">Geometric mean ratios and 90% TOST confidence intervals against 80-125% regulatory bioequivalence limits.</p>
+        <svg id="vbe-svg" viewBox="0 0 560 330"></svg>
+      </div>
+      <div class="card" id="reg-card"></div>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h2>Model Taxonomy &amp; FDA / EMA Regulatory Pathways</h2>
+      <table>
+        <thead><tr><th>Modeling Approach</th><th>Core Mechanism</th><th>Primary Software / Module</th><th>Regulatory Decision Supported</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PBPK</strong></td><td>Bottom-up whole-body organs, blood flows, CYP/transporters</td><td>Simcyp, PK-Sim, <code>pbpk_pbbm.py</code></td><td>Drug-drug interactions (DDI), pediatric/renal/hepatic dosing, first-in-human scaling</td></tr>
+          <tr><td><strong>PBBM</strong></td><td>GI-focused PBPK: PSD, pH/bile solubility, ASD precipitation, dissolution</td><td>GastroPlus, Simcyp, <code>pbpk_pbbm.py</code></td><td>Dissolution Safe Space, Clinically Relevant Specs (CRS), superseding f2, food/PPI bridging</td></tr>
+          <tr><td><strong>Level A IVIVC</strong></td><td>Point-to-point deconvolution (Wagner-Nelson) &amp; linear convolution</td><td>Phoenix IVIVC, <code>ivivc_engine.py</code></td><td>ER strength biowaivers &amp; SUPAC-MR Level 2/3 manufacturing changes (%PE <= 10%)</td></tr>
+          <tr><td><strong>PopPK (NLME)</strong></td><td>Top-down empirical covariate modeling of clinical plasma curves</td><td>Monolix, NONMEM (outside PBPK)</td><td>Exposure-response, covariate dosing adjustments, Phase II/III sparse sampling</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const STAGES = [
+  {
+    num: "STAGE 1", title: "BCS & DCS Preformulation", tag: "AUTO", cls: "b-auto",
+    module: "src/biopharm_to_fda/bcs_dcs.py",
+    inputs: "Highest single dose, equilibrium solubility across pH 1.2/4.5/6.8, FaSSIF/FeSSIF solubility, human Peff or fa, API particle size D90, pKa, LogP.",
+    outputs: "BCS Class (ICH M9), DCS Class (I, IIa, IIb, III, IV), Dose Number Do, D/S ratio, An, Dn, SLAD, ICH M9 biowaiver flag, risk alerts.",
+    equation: "Do = Dose / (250 mL * S_min)   |   SLAD = S_FaSSIF * 500 mL * max(1, An)",
+    why: "Separates dissolution-rate-limited Class IIa drugs (solved by micronization/PSD control) from solubility-limited Class IIb drugs (requiring ASD, lipid/SEDDS, salt, or cocrystal enabling technology)."
+  },
+  {
+    num: "STAGE 2", title: "Enabling Formulation", tag: "WET-LAB + AUTO", cls: "b-lab",
+    module: "bcs_dcs.py (routing) + Formulation Lab",
+    inputs: "DCS class, solid-state screening (polymorph, glass transition Tg), excipient compatibility, precipitation inhibitor screening.",
+    outputs: "Prototype oral formulation: standard IR, micronized/wet-milled tablet, spray-dried/HME ASD, SEDDS, or ER matrix.",
+    equation: "ASD Spring & Parachute: S_apparent = SR * S_crystalline, stabilized by polymer k_prec reduction",
+    why: "Fixes poor aqueous bioavailability upstream so clinical exposure stays consistent across fasted, fed, and acid-reduced (PPI) patients."
+  },
+  {
+    num: "STAGE 3", title: "Biorelevant & QC Dissolution", tag: "WET-LAB", cls: "b-lab",
+    module: "USP 1/2/3/4, Two-Stage Transfer, Small-Volume D/P",
+    inputs: "Prototype tablets/capsules, compendial media (pH 1.2/4.5/6.8) and biorelevant media (SGF, FaSSIF, FeSSIF), apparatus setup.",
+    outputs: "Discriminatory QC dissolution method (USP <711>) plus biopredictive release/flux datasets free of coning or surfactant artifacts.",
+    equation: "USP 1 (basket), USP 2 (paddle), USP 3 (pH gradient), USP 4 (flow-through sink), D/P (absorptive flux)",
+    why: "Compendial QC verifies batch consistency; biorelevant and small-volume D/P assays predict supersaturation, precipitation, and in vivo absorption."
+  },
+  {
+    num: "STAGE 4", title: "Dissolution QC & f1/f2 Stats", tag: "AUTO", cls: "b-auto",
+    module: "src/biopharm_to_fda/dissolution_qc.py",
+    inputs: "Unit-level dissolution profiles (n = 6, 12, or 24 units) across time points for Reference and Test batches.",
+    outputs: "USP <711> S1/S2/S3/OOS verdict, f1/f2 with all 5 FDA/EMA guardrails, BCa bootstrapped f2 (90% CI), AICc kinetic fit (Weibull td/beta).",
+    equation: "f2 = 50 * log10([1 + (1/n) * sum((R_t - T_t)^2)]^(-0.5) * 100)  [90% BCa CI >= 50 when RSD fails]",
+    why: "Eliminates manual spreadsheet errors, catches RSD or 85% plateau violations automatically, and escalates borderline batches to PBBM."
+  },
+  {
+    num: "STAGE 5", title: "Level A IVIVC Engine", tag: "AUTO", cls: "b-auto",
+    module: "src/biopharm_to_fda/ivivc_engine.py",
+    inputs: "Paired in vitro dissolution and clinical PK profiles for >=2 distinct release rates (Fast, Medium, Slow) plus external validation batch.",
+    outputs: "IVIVC Level recommendation, Wagner-Nelson Fa(t), Levy time-scaled correlation, convolved PK curves, FDA 1997 %PE internal & external audit.",
+    equation: "Fa(t) = (C(t) + ke * AUC_0_t) / (ke * AUC_0_inf)   |   FDA Pass: Mean %PE <= 10%, Individual <= 15%",
+    why: "Translates dissolution curves directly into plasma PK predictions, unlocking regulatory biowaivers for ER strength and manufacturing changes."
+  },
+  {
+    num: "STAGE 6", title: "PBPK / PBBM & VBE Safe Space", tag: "AUTO", cls: "b-auto",
+    module: "src/biopharm_to_fda/pbpk_pbbm.py (SciPy + CUDA)",
+    inputs: "GI physiology (Fasted/Fed/PPI), Noyes-Whitney D90 or matrix release cap, ASD supersaturation/precipitation, 2-comp systemic PBPK.",
+    outputs: "Fasted/Fed/PPI plasma profiles, Monte Carlo Virtual BE (N=2,000 subjects, 90% TOST CI vs 80-125%), Dissolution Safe Space (CRS).",
+    equation: "dA_diss/dt = z(D90) * A_solid * (S_eff - C)_+ - k_prec * (C - S_cryst)_+ * V_si - ka * A_diss",
+    why: "Establishes a mechanistic bioequivalence safe space that can supersede f2 < 50 and justify clinically relevant particle-size and dissolution specs."
+  },
+  {
+    num: "STAGE 7", title: "Module 3 eCTD CMC Package", tag: "AUTO + REG", cls: "b-auto",
+    module: "src/biopharm_to_fda/cmc_regulatory.py",
+    inputs: "Verified outputs from Stages 1-6, formulation composition (Q1/Q2), ICH M9 multi-pH dissolution profiles, analytical validation (ICH Q2).",
+    outputs: "ICH M9 biowaiver verdict, Q1/Q2 +/-5% excipient audit, auto-assembled 3.2.P.2, 3.2.P.5.2/5.3, and 3.2.P.5.6 CRS dossier.",
+    equation: "eCTD Module 3.2.P.2 (Pharm Dev) + 3.2.P.5.2/5.3 (Methods) + 3.2.P.5.6 (CRS Justification) + 2.7.1",
+    why: "Links raw dissolution and modeling numbers straight into regulatory text with zero transcription drift, ready for QA and CSV review."
+  },
+  {
+    num: "STAGE 8", title: "FDA / EMA Approval & Lifecycle", tag: "REG/HUMAN", cls: "b-reg",
+    module: "cmc_regulatory.py + Health Authorities",
+    inputs: "Complete eCTD dossier (Modules 1-5), clinical PK/BE or biowaiver reports, health-authority Information Request (IR) responses.",
+    outputs: "Approval via FDA NDA 505(b)(1), 505(b)(2), ANDA 505(j), or EMA MAA, followed by SUPAC-IR/MR & ICH Q12 PACMP lifecycle management.",
+    equation: "Post-Approval Loop: Site / Scale / Excipient Change -> SUPAC Level 1-3 -> f2 / IVIVC / PBBM Safe Space",
+    why: "Keeps the commercial product bioequivalent over decades of manufacturing transfers without unnecessary repeat human trials."
+  }
+];
+
+const BENCH_VBE = {
+  solubra: {
+    title: "Solubra-200 (BCS IIb ASD): Virtual BE Safe Space vs API/Granule D90",
+    subtitle: "RTX 3080 CUDA Monte Carlo (N = 2,000 matched virtual subjects, pivotal N = 36 crossover). Reference D90 = 35 um. Safe Space: D90 in [10, 55] um (Cmax cliff at 80 um).",
+    axisLabel: "D90 (um)",
+    rows: [
+      { lbl: "10 um", cG: 115.24, cL: 112.25, cH: 118.30, aG: 115.99, aL: 112.17, aH: 119.93, pass: true },
+      { lbl: "20 um", cG: 105.71, cL: 104.73, cH: 106.71, aG: 104.61, aL: 102.60, aH: 106.66, pass: true },
+      { lbl: "35 um (Ref)", cG: 100.06, cL: 99.53, cH: 100.60, aG: 100.17, aL: 98.29, aH: 102.09, pass: true },
+      { lbl: "55 um", cG: 88.90, cL: 87.86, cH: 89.94, aG: 94.19, aL: 92.37, aH: 96.05, pass: true },
+      { lbl: "80 um", cG: 80.27, cL: 78.90, cH: 81.67, aG: 89.36, aL: 87.49, aH: 91.27, pass: false },
+      { lbl: "110 um", cG: 73.26, cL: 71.71, cH: 74.85, aG: 84.70, aL: 82.80, aH: 86.65, pass: false },
+      { lbl: "145 um", cG: 66.81, cL: 65.10, cH: 68.57, aG: 79.95, aL: 77.94, aH: 82.02, pass: false },
+      { lbl: "185 um", cG: 60.68, cL: 58.93, cH: 62.49, aG: 75.00, aL: 72.94, aH: 77.12, pass: false },
+      { lbl: "230 um", cG: 55.15, cL: 53.35, cH: 57.01, aG: 69.92, aL: 67.81, aH: 72.10, pass: false }
+    ],
+    regHtml: `
+      <h2>Regulatory Dossier Summary: Solubra-200</h2>
+      <p><span class="badge b-reg">FDA NDA 505(b)(1)</span><span class="badge b-reg">EMA MAA Art. 8(3)</span><span class="badge b-auto">PBBM Safe Space</span></p>
+      <table>
+        <tr><th>Parameter</th><th>Computed Output</th></tr>
+        <tr><td>BCS / DCS</td><td><strong>BCS II / DCS IIb</strong> (Do = 53.3, D/S = 5,000 mL, SLAD = 92.9 mg)</td></tr>
+        <tr><td>USP &lt;711&gt; Audit</td><td><strong>S2 PASS</strong> (n = 12, mean = 89.1%, min = 83.4%)</td></tr>
+        <tr><td>Dissolution f2</td><td>f2 = 60.36 (RSD invalid at 10 min) -> <strong>90% BCa CI [50.86, 76.47] SIMILAR</strong></td></tr>
+        <tr><td>PBBM Safe Space</td><td><strong>D90 in [10, 55] um</strong> (4/9 pass 80-125%; Cmax fails at 80 um)</td></tr>
+        <tr><td>ICH M9 Biowaiver</td><td>Ineligible (BCS II); commercial CRS justified via PBBM Safe Space</td></tr>
+      </table>`
+  },
+  duramat: {
+    title: "Duramat-100 ER (BCS IIa Matrix): Virtual BE Safe Space vs Release Rate",
+    subtitle: "RTX 3080 CUDA Monte Carlo (N = 2,000 virtual subjects) + Level A Wagner-Nelson IVIVC (R^2 = 0.9985, internal %PE 3.47%/2.08%, external %PE 2.85%/1.30%).",
+    axisLabel: "k_rel (1/h)",
+    rows: [
+      { lbl: "0.14 /h", cG: 57.32, cL: 55.96, cH: 58.70, aG: 64.83, aL: 63.11, aH: 66.61, pass: false },
+      { lbl: "0.18 /h", cG: 70.13, cL: 68.51, cH: 71.78, aG: 76.31, aL: 74.37, aH: 78.30, pass: false },
+      { lbl: "0.22 /h", cG: 81.82, cL: 79.99, cH: 83.68, aG: 86.09, aL: 83.98, aH: 88.25, pass: false },
+      { lbl: "0.26 /h", cG: 92.56, cL: 90.53, cH: 94.65, aG: 94.47, aL: 92.20, aH: 96.79, pass: true },
+      { lbl: "0.29 /h (Ref)", cG: 100.01, cL: 97.83, cH: 102.24, aG: 99.99, aL: 97.64, aH: 102.40, pass: true },
+      { lbl: "0.33 /h", cG: 109.54, cL: 107.16, cH: 111.98, aG: 106.95, aL: 104.41, aH: 109.55, pass: true },
+      { lbl: "0.38 /h", cG: 119.78, cL: 117.29, cH: 122.31, aG: 113.70, aL: 111.08, aH: 116.37, pass: true },
+      { lbl: "0.45 /h", cG: 133.47, cL: 130.74, cH: 136.26, aG: 122.10, aL: 119.26, aH: 125.00, pass: false },
+      { lbl: "0.55 /h", cG: 150.09, cL: 147.01, cH: 153.24, aG: 131.69, aL: 128.62, aH: 134.82, pass: false }
+    ],
+    regHtml: `
+      <h2>Regulatory Dossier Summary: Duramat-100 ER</h2>
+      <p><span class="badge b-reg">FDA NDA 505(b)(2)</span><span class="badge b-reg">EMA MAA Hybrid</span><span class="badge b-pass">Level A IVIVC PASS</span></p>
+      <table>
+        <tr><th>Parameter</th><th>Computed Output</th></tr>
+        <tr><td>BCS / DCS</td><td><strong>BCS II / DCS IIa</strong> (Do = 2.22, D/S = 625 mL, SLAD = 415.3 mg)</td></tr>
+        <tr><td>USP &lt;711&gt; Audit</td><td><strong>S1 PASS</strong> (n = 6, mean = 90.0%, min = 87.8%)</td></tr>
+        <tr><td>Level A IVIVC</td><td><strong>PASS</strong> (R^2 = 0.9985, internal %PE 3.47%/2.08%, external 2.85%/1.30%)</td></tr>
+        <tr><td>PBBM Safe Space</td><td><strong>k_rel in [0.26, 0.38] /h</strong> (4/9 variants pass 80-125% BE bounds)</td></tr>
+        <tr><td>Lifecycle Benefit</td><td>Unlocks ER strength biowaivers &amp; SUPAC-MR Level 2/3 dissolution-only changes</td></tr>
+      </table>`
+  },
+  clearol: {
+    title: "Clearol-50 (BCS I IR Generic): ICH M9 Biowaiver Path (No Human BE Needed)",
+    subtitle: "Rapidly dissolving across pH 1.2, 4.5, and 6.8 (>=85% in <=15 min) with Q1/Q2 excipient sameness within +/-5%. Human bioequivalence study waived directly under ICH M9.",
+    axisLabel: "pH Medium",
+    rows: [
+      { lbl: "pH 1.2 (15m)", cG: 93.0, cL: 90.2, cH: 95.8, aG: 99.0, aL: 97.5, aH: 100.5, pass: true },
+      { lbl: "pH 4.5 (15m)", cG: 91.5, cL: 88.6, cH: 94.4, aG: 98.4, aL: 96.8, aH: 100.0, pass: true },
+      { lbl: "pH 6.8 (15m)", cG: 90.2, cL: 87.1, cH: 93.3, aG: 97.9, aL: 96.2, aH: 99.6, pass: true }
+    ],
+    regHtml: `
+      <h2>Regulatory Dossier Summary: Clearol-50</h2>
+      <p><span class="badge b-reg">FDA ANDA 505(j)</span><span class="badge b-reg">EMA Generic</span><span class="badge b-pass">ICH M9 BIOWAIVER PASS</span></p>
+      <table>
+        <tr><th>Parameter</th><th>Computed Output</th></tr>
+        <tr><td>BCS / DCS</td><td><strong>BCS I / DCS I</strong> (Do = 0.042, D/S = 10 mL, SLAD = 14,342 mg)</td></tr>
+        <tr><td>USP &lt;711&gt; Audit</td><td><strong>S1 PASS</strong> (n = 6, mean = 93.5%, min = 91.8%)</td></tr>
+        <tr><td>Dissolution Shortcut</td><td><strong>Rapid Waiver Triggered</strong> (Ref 93.0%, Test 91.5% >= 85% at 15 min)</td></tr>
+        <tr><td>Q1 / Q2 Audit</td><td><strong>PASS</strong> (identical excipients, max relative diff = 2.89% <= 5.0%)</td></tr>
+        <tr><td>Regulatory Savings</td><td>Replaces pivotal fasting/fed human BE trial with multipH in vitro dossier</td></tr>
+      </table>`
+  }
+};
+
+function openTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderStages(selectedIdx = 0) {
+  const grid = document.getElementById('stage-grid');
+  grid.innerHTML = STAGES.map((s, i) => `
+    <button class="stage-btn ${i === selectedIdx ? 'selected' : ''}" onclick="renderStages(${i})">
+      <div class="stage-num">${s.num}</div>
+      <div class="stage-title">${s.title}</div>
+      <span class="badge ${s.cls}">${s.tag}</span>
+    </button>
+  `).join('');
+  const s = STAGES[selectedIdx];
+  document.getElementById('stage-detail').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <h2 style="margin:0;">${s.num}: ${s.title}</h2>
+      <span class="badge ${s.cls}">${s.tag}</span>
+    </div>
+    <p class="small" style="margin-top:6px;"><strong>Repository Module / Tool:</strong> <code>${s.module}</code></p>
+    <h3>Inputs</h3><p class="small">${s.inputs}</p>
+    <h3>Automated &amp; Analytical Outputs</h3><p class="small">${s.outputs}</p>
+    <h3>Governing Principle / Equation</h3><div class="eq">${s.equation}</div>
+    <h3>Why It Matters for Approval</h3><p class="small">${s.why}</p>
+  `;
+}
+
+function presetDCS(dose, saq, sfa, peff, d90) {
+  document.getElementById('s-dose').value = dose;
+  document.getElementById('s-saq').value = Math.log10(saq).toFixed(2);
+  document.getElementById('s-sfa').value = Math.log10(sfa).toFixed(2);
+  document.getElementById('s-peff').value = peff;
+  document.getElementById('s-d90').value = d90;
+  updateDCS();
+}
+
+function updateDCS() {
+  const dose = parseFloat(document.getElementById('s-dose').value);
+  const saq = Math.pow(10, parseFloat(document.getElementById('s-saq').value));
+  const sfa = Math.pow(10, parseFloat(document.getElementById('s-sfa').value));
+  const peff = parseFloat(document.getElementById('s-peff').value); // x1e-4 cm/s
+  const d90 = parseFloat(document.getElementById('s-d90').value);
+
+  document.getElementById('v-dose').textContent = dose.toFixed(0);
+  document.getElementById('v-saq').textContent = saq.toFixed(3);
+  document.getElementById('v-sfa').textContent = sfa.toFixed(3);
+  document.getElementById('v-peff').textContent = peff.toFixed(2);
+  document.getElementById('v-d90').textContent = d90.toFixed(0);
+
+  const Do = dose / (250.0 * saq);
+  const DS = dose / sfa;
+  const An = (2.0 * (peff * 1e-4) * 11952.0) / 1.75;
+  const highPermBCS = peff >= 2.0;
+  const highSolBCS = Do <= 1.0;
+  const bcs = highSolBCS ? (highPermBCS ? "BCS I" : "BCS III") : (highPermBCS ? "BCS II" : "BCS IV");
+
+  const highPermDCS = peff >= 1.0;
+  const Mp = highPermDCS ? Math.max(1.0, An) : 1.0;
+  const SLAD = sfa * 500.0 * Mp;
+  let dcs = "DCS IV", advice = "";
+  if (DS <= 500 && highPermDCS) {
+    dcs = "DCS I";
+    advice = "<strong>Routing:</strong> Standard IR tablet. Eligible for ICH M9 BCS Class I biowaiver if >=85% dissolves in <=30 min across pH 1.2, 4.5, and 6.8.";
+  } else if (DS > 500 && highPermDCS && dose <= SLAD) {
+    dcs = "DCS IIa";
+    advice = "<strong>Routing:</strong> Dissolution-rate limited (Dose <= SLAD). Micronization, wet milling, and PBBM-guided API D90 control resolve incomplete absorption.";
+  } else if (DS > 500 && highPermDCS) {
+    dcs = "DCS IIb";
+    advice = "<strong>Routing:</strong> Solubility limited (Dose > SLAD). Micronization alone fails; deploy Amorphous Solid Dispersion (ASD), lipid/SEDDS, salt, or cocrystal + biorelevant D/P assay.";
+  } else if (DS <= 500) {
+    dcs = "DCS III";
+    advice = "<strong>Routing:</strong> Permeability limited. Keep tablet very rapidly dissolving (>=85% in <=15 min) with strict Q1/Q2 excipient discipline for ICH M9 biowaiver.";
+  } else {
+    dcs = "DCS IV";
+    advice = "<strong>Routing:</strong> Dual solubility and permeability limited. Combine enabling solubilization with regional GI PBBM absorption modeling.";
+  }
+
+  document.getElementById('o-bcs').textContent = bcs;
+  document.getElementById('o-dcs').textContent = dcs;
+  document.getElementById('o-ds').textContent = DS >= 100 ? Math.round(DS).toLocaleString() : DS.toFixed(1);
+  document.getElementById('o-slad').textContent = SLAD >= 100 ? Math.round(SLAD).toLocaleString() : SLAD.toFixed(1);
+  document.getElementById('dcs-advice').innerHTML = advice;
+
+  // Draw SVG DCS log-log plot: x = log10(D/S) in [0.5, 4.5], y = log10(Peff_e4) in [-0.7, 0.9]
+  const W = 560, H = 360, ml = 62, mr = 20, mt = 18, mb = 46;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xMin = 0.5, xMax = 4.5, yMin = -0.7, yMax = 0.9;
+  const sx = x => ml + ((x - xMin) / (xMax - xMin)) * pw;
+  const sy = y => mt + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+  const x500 = sx(Math.log10(500));
+  const y1 = sy(Math.log10(1.0));
+  // SLAD diagonal line: D/S = 500 * An = 500 * (2 * Peff * 11952 / 1.75) => log10(D/S) = log10(500 * 1.3659 * peff_e4)
+  const sladPts = [];
+  for (let p = 1.0; p <= 8.0; p += 0.25) {
+    const lx = Math.log10(500 * 1.36594 * p);
+    const ly = Math.log10(p);
+    if (lx <= xMax && ly <= yMax) sladPts.push(`${sx(lx).toFixed(1)},${sy(ly).toFixed(1)}`);
+  }
+  const cx = sx(Math.min(xMax, Math.max(xMin, Math.log10(Math.max(DS, 3.2)))));
+  const cy = sy(Math.min(yMax, Math.max(yMin, Math.log10(Math.max(peff, 0.2)))));
+
+  const svg = document.getElementById('dcs-svg');
+  svg.innerHTML = `
+    <rect x="${ml}" y="${mt}" width="${x500 - ml}" height="${y1 - mt}" fill="#dcfce7" opacity="0.55"/>
+    <rect x="${x500}" y="${mt}" width="${ml + pw - x500}" height="${y1 - mt}" fill="#fef3c7" opacity="0.55"/>
+    <rect x="${ml}" y="${y1}" width="${x500 - ml}" height="${mt + ph - y1}" fill="#e0f2fe" opacity="0.55"/>
+    <rect x="${x500}" y="${y1}" width="${ml + pw - x500}" height="${mt + ph - y1}" fill="#fee2e2" opacity="0.55"/>
+    <line x1="${x500}" y1="${mt}" x2="${x500}" y2="${mt + ph}" stroke="#334155" stroke-width="1.6" stroke-dasharray="5,4"/>
+    <line x1="${ml}" y1="${y1}" x2="${ml + pw}" y2="${y1}" stroke="#334155" stroke-width="1.6" stroke-dasharray="5,4"/>
+    <polyline points="${sladPts.join(' ')}" fill="none" stroke="#b45309" stroke-width="2.2"/>
+    <text x="${ml + 14}" y="${mt + 24}" font-size="13" font-weight="700" fill="#166534">DCS I</text>
+    <text x="${x500 + 12}" y="${mt + 24}" font-size="13" font-weight="700" fill="#92400e">DCS IIa (Rate)</text>
+    <text x="${ml + pw - 96}" y="${y1 - 14}" font-size="13" font-weight="700" fill="#9a3412">DCS IIb (Sol)</text>
+    <text x="${ml + 14}" y="${mt + ph - 14}" font-size="13" font-weight="700" fill="#075985">DCS III</text>
+    <text x="${ml + pw - 68}" y="${mt + ph - 14}" font-size="13" font-weight="700" fill="#991b1b">DCS IV</text>
+    <text x="${x500 + 55}" y="${y1 - 44}" font-size="10.5" font-weight="600" fill="#92400e">SLAD Boundary</text>
+    <rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="#334155" stroke-width="1.2"/>
+    ${[10, 100, 500, 1000, 10000].map(v => {
+      const xv = sx(Math.log10(v));
+      return `<line x1="${xv}" y1="${mt+ph}" x2="${xv}" y2="${mt+ph+5}" stroke="#334155"/>
+              <text x="${xv}" y="${mt+ph+19}" text-anchor="middle" font-size="11" fill="#475569">${v}</text>`;
+    }).join('')}
+    ${[0.2, 0.5, 1, 2, 5].map(v => {
+      const yv = sy(Math.log10(v));
+      return `<line x1="${ml-5}" y1="${yv}" x2="${ml}" y2="${yv}" stroke="#334155"/>
+              <text x="${ml-9}" y="${yv+4}" text-anchor="end" font-size="11" fill="#475569">${v}</text>`;
+    }).join('')}
+    <text x="${ml + pw/2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Dose / FaSSIF Solubility Ratio, D/S (mL, log scale)</text>
+    <text x="16" y="${mt + ph/2}" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a" transform="rotate(-90 16 ${mt + ph/2})">Human Peff (x10^-4 cm/s)</text>
+    <circle cx="${cx}" cy="${cy}" r="8" fill="#1d4ed8" stroke="#fff" stroke-width="2.2"/>
+    <text x="${Math.min(cx + 12, W - 95)}" y="${Math.max(cy - 10, mt + 16)}" font-size="11.5" font-weight="700" fill="#1d4ed8">Active API (${dcs})</text>
+  `;
+}
+
+function updateF2() {
+  const td = parseFloat(document.getElementById('s-td').value);
+  const beta = parseFloat(document.getElementById('s-beta').value);
+  const rsd1 = parseFloat(document.getElementById('s-rsd1').value);
+  const rsd2 = parseFloat(document.getElementById('s-rsd2').value);
+
+  document.getElementById('v-td').textContent = td.toFixed(0);
+  document.getElementById('v-beta').textContent = beta.toFixed(2);
+  document.getElementById('v-rsd1').textContent = rsd1.toFixed(0) + "%";
+  document.getElementById('v-rsd2').textContent = rsd2.toFixed(0) + "%";
+
+  const times = [10, 15, 20, 30, 45, 60];
+  const ref = times.map(t => 98.0 * (1 - Math.exp(-Math.pow(t / 19.0, 1.25))));
+  const tst = times.map(t => 98.0 * (1 - Math.exp(-Math.pow(t / td, beta))));
+
+  const rapidWaiver = (ref[1] >= 85 && tst[1] >= 85);
+  // Truncate after at most 1 point > 85% for each
+  let rAbove = 0, tAbove = 0, keep = [];
+  for (let i = 0; i < times.length; i++) {
+    const rg = ref[i] > 85, tg = tst[i] > 85;
+    if ((rg && rAbove >= 1) || (tg && tAbove >= 1)) continue;
+    keep.push(i);
+    if (rg) rAbove++;
+    if (tg) tAbove++;
+  }
+  const rK = keep.map(i => ref[i]), tK = keep.map(i => tst[i]);
+  const f1 = (rK.reduce((a, r, i) => a + Math.abs(r - tK[i]), 0) / rK.reduce((a, b) => a + b, 0)) * 100;
+  const mse = rK.reduce((a, r, i) => a + Math.pow(r - tK[i], 2), 0) / rK.length;
+  const f2 = 50 * Math.log10(Math.pow(1 + mse, -0.5) * 100);
+  const rsdOk = (rsd1 <= 20) && (rsd2 <= 10);
+  const ptsOk = keep.length >= 3;
+
+  let verdict = "SIMILAR";
+  if (!rapidWaiver) {
+    if (rsdOk && ptsOk) verdict = f2 >= 50 ? "SIMILAR" : "FAIL -> PBBM";
+    else verdict = f2 >= 54 ? "BOOT f2 PASS" : "BOOT / PBBM";
+  }
+
+  document.getElementById('o-f1').textContent = f1.toFixed(1);
+  document.getElementById('o-f2').textContent = f2.toFixed(1);
+  document.getElementById('o-pts').textContent = `${keep.length} / ${times.length}`;
+  document.getElementById('o-verdict').textContent = verdict;
+
+  document.getElementById('f2-guardrails').innerHTML = `
+    <p><span class="badge ${rapidWaiver ? 'b-pass' : 'b-lab'}">${rapidWaiver ? 'TRIGGERED' : 'NOT MET'}</span> <strong>Rapid waiver (&gt;=85% at 15 min):</strong> Ref=${ref[1].toFixed(1)}%, Test=${tst[1].toFixed(1)}%</p>
+    <p><span class="badge ${ptsOk ? 'b-pass' : 'b-fail'}">${ptsOk ? 'PASS' : 'FAIL'}</span> <strong>&gt;=3 time points &amp; &lt;=1 point &gt;85%:</strong> kept [${keep.map(i => times[i]).join(', ')}] min</p>
+    <p><span class="badge ${rsdOk ? 'b-pass' : 'b-fail'}">${rsdOk ? 'PASS' : 'BREACHED'}</span> <strong>%RSD limits (&lt;=20% first, &lt;=10% later):</strong> ${rsdOk ? 'Standard f2 valid.' : 'Standard f2 invalid -> auto-trigger BCa Bootstrapped f2 (90% CI &gt;= 50)!'}</p>
+  `;
+
+  // Draw SVG curves
+  const W = 560, H = 320, ml = 54, mr = 20, mt = 18, mb = 42;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const sx = t => ml + (t / 62) * pw;
+  const sy = y => mt + ph - (y / 105) * ph;
+
+  const refPath = times.map((t, i) => `${sx(t).toFixed(1)},${sy(ref[i]).toFixed(1)}`).join(' ');
+  const tstPath = times.map((t, i) => `${sx(t).toFixed(1)},${sy(tst[i]).toFixed(1)}`).join(' ');
+
+  document.getElementById('f2-svg').innerHTML = `
+    <line x1="${ml}" y1="${sy(85)}" x2="${ml + pw}" y2="${sy(85)}" stroke="#b45309" stroke-dasharray="5,4" stroke-width="1.3"/>
+    <text x="${ml + pw - 4}" y="${sy(85) - 5}" text-anchor="end" font-size="10.5" fill="#b45309">85% Cutoff (Max 1 point above)</text>
+    <polyline points="${sx(0)},${sy(0)} ${refPath}" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+    <polyline points="${sx(0)},${sy(0)} ${tstPath}" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="6,3"/>
+    ${times.map((t, i) => {
+      const kept = keep.includes(i);
+      const sdT = tst[i] * ((i === 0 ? rsd1 : rsd2) / 100);
+      return `
+        <line x1="${sx(t)}" y1="${sy(Math.min(102, tst[i]+sdT))}" x2="${sx(t)}" y2="${sy(Math.max(0, tst[i]-sdT))}" stroke="#0f766e" stroke-width="1.3" opacity="0.7"/>
+        <circle cx="${sx(t)}" cy="${sy(ref[i])}" r="4.5" fill="${kept ? '#1d4ed8' : '#cbd5e1'}" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="${sx(t)}" cy="${sy(tst[i])}" r="4.5" fill="${kept ? '#0f766e' : '#cbd5e1'}" stroke="#fff" stroke-width="1.2"/>`;
+    }).join('')}
+    <rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="#334155" stroke-width="1.2"/>
+    ${[0, 10, 20, 30, 45, 60].map(t => `<text x="${sx(t)}" y="${mt+ph+18}" text-anchor="middle" font-size="11" fill="#475569">${t}</text>`).join('')}
+    ${[0, 25, 50, 75, 100].map(y => `<text x="${ml-8}" y="${sy(y)+4}" text-anchor="end" font-size="11" fill="#475569">${y}%</text>`).join('')}
+    <text x="${ml + pw/2}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="600">Time (min)</text>
+    <text x="15" y="${mt + ph/2}" text-anchor="middle" font-size="12" font-weight="600" transform="rotate(-90 15 ${mt + ph/2})">Drug Dissolved (%)</text>
+    <circle cx="${ml + 16}" cy="${mt + 16}" r="4.5" fill="#1d4ed8"/><text x="${ml + 26}" y="${mt + 20}" font-size="11" font-weight="600" fill="#1d4ed8">Reference Batch</text>
+    <circle cx="${ml + 135}" cy="${mt + 16}" r="4.5" fill="#0f766e"/><text x="${ml + 145}" y="${mt + 20}" font-size="11" font-weight="600" fill="#0f766e">Test Batch (SD bars)</text>
+  `;
+}
+
+function selectScenario(key, btn) {
+  document.querySelectorAll('#tab-pbbm .scen-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const sc = BENCH_VBE[key];
+  document.getElementById('pbbm-title').textContent = sc.title;
+  document.getElementById('pbbm-subtitle').textContent = sc.subtitle;
+  document.getElementById('reg-card').innerHTML = sc.regHtml;
+
+  const W = 560, H = 330, ml = 88, mr = 24, mt = 24, mb = 44;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xMin = 48, xMax = 158;
+  const sx = v => ml + ((v - xMin) / (xMax - xMin)) * pw;
+  const rows = sc.rows;
+  const dy = ph / rows.length;
+
+  const isClearol = key === "clearol";
+  document.getElementById('vbe-svg').innerHTML = `
+    ${!isClearol ? `
+      <rect x="${sx(80)}" y="${mt}" width="${sx(125) - sx(80)}" height="${ph}" fill="#dcfce7" opacity="0.5"/>
+      <line x1="${sx(80)}" y1="${mt}" x2="${sx(80)}" y2="${mt + ph}" stroke="#166534" stroke-dasharray="4,3" stroke-width="1.4"/>
+      <line x1="${sx(125)}" y1="${mt}" x2="${sx(125)}" y2="${mt + ph}" stroke="#166534" stroke-dasharray="4,3" stroke-width="1.4"/>
+      <line x1="${sx(100)}" y1="${mt}" x2="${sx(100)}" y2="${mt + ph}" stroke="#64748b" stroke-dasharray="2,3" stroke-width="1"/>
+      <text x="${sx(102.5)}" y="${mt - 7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">80-125% BE Safe Space</text>
+    ` : `
+      <line x1="${sx(85)}" y1="${mt}" x2="${sx(85)}" y2="${mt + ph}" stroke="#166534" stroke-dasharray="4,3" stroke-width="1.4"/>
+      <text x="${sx(85)}" y="${mt - 7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">ICH M9 85% Threshold (15 min)</text>
+    `}
+    ${rows.map((r, i) => {
+      const yc = mt + (i + 0.5) * dy;
+      const col = r.pass ? "#0f766e" : "#b91c1c";
+      return `
+        <text x="${ml - 8}" y="${yc + 4}" text-anchor="end" font-size="11" font-weight="600" fill="#334155">${r.lbl}</text>
+        <line x1="${sx(r.cL)}" y1="${yc - 4}" x2="${sx(r.cH)}" y2="${yc - 4}" stroke="${col}" stroke-width="2.4"/>
+        <circle cx="${sx(r.cG)}" cy="${yc - 4}" r="4.2" fill="${col}"/>
+        <line x1="${sx(r.aL)}" y1="${yc + 5}" x2="${sx(r.aH)}" y2="${yc + 5}" stroke="#1d4ed8" stroke-width="2"/>
+        <rect x="${sx(r.aG) - 3}" y="${yc + 2}" width="6" height="6" fill="#1d4ed8"/>
+      `;
+    }).join('')}
+    <rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="#334155" stroke-width="1.2"/>
+    ${[60, 80, 100, 125, 140].map(v => `<text x="${sx(v)}" y="${mt + ph + 18}" text-anchor="middle" font-size="11" fill="#475569">${v}%</text>`).join('')}
+    <text x="${ml + pw/2}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="600">${isClearol ? 'Drug Dissolved at 15 min (circles) & 30 min (squares), %' : 'Test / Reference Geometric Mean Ratio & 90% CI (%)'}</text>
+    <circle cx="${ml + 10}" cy="${mt + ph + 34}" r="4" fill="#0f766e"/><text x="${ml + 20}" y="${mt + ph + 38}" font-size="10.5" fill="#0f766e">${isClearol ? '15 min' : 'Cmax (PASS)'}</text>
+    <circle cx="${ml + 110}" cy="${mt + ph + 34}" r="4" fill="#b91c1c"/><text x="${ml + 120}" y="${mt + ph + 38}" font-size="10.5" fill="#b91c1c">${isClearol ? '' : 'Cmax (FAIL)'}</text>
+    <rect x="${ml + 210}" y="${mt + ph + 31}" width="6" height="6" fill="#1d4ed8"/><text x="${ml + 222}" y="${mt + ph + 38}" font-size="10.5" fill="#1d4ed8">${isClearol ? '30 min' : 'AUC (90% CI)'}</text>
+  `;
+}
+
+renderStages(0);
+updateDCS();
+updateF2();
+selectScenario('solubra', document.querySelector('#tab-pbbm .scen-btn'));
+</script>
+</body>
+</html>

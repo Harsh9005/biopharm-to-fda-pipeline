@@ -1,0 +1,24 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+
+# Copyrighted full-text PDFs and extracted text sidecars (local verification only; never pushed)
+literature_pdfs/
+*.pdf.txt
+
+# Local skill scratch and verification directories
+.humanizer_work/
+.figure_work/
+.session_log.*.md
+*.tmp

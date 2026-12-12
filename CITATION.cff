@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software or workflow guide, please cite it as below."
+title: "biopharm-to-fda-pipeline: an end-to-end automated oral biopharmaceutics, PBBM, and CMC regulatory pipeline"
+abstract: >-
+  An open-source, literature-grounded Python framework and interactive
+  decision explorer connecting oral small-molecule preformulation (BCS and
+  DCS), enabling formulation selection, in vitro dissolution QC automation
+  (USP <711>, Moore-Flanner f1/f2 with regulatory guardrails, bootstrapped
+  f2, and Weibull/Higuchi/Peppas fits), Level A Wagner-Nelson IVIVC with FDA
+  prediction-error auditing, mechanistic multi-compartment GI-absorption PBBM
+  and two-compartment PBPK with GPU-accelerated Monte Carlo virtual
+  bioequivalence safe-space mapping, and automated Module 3 eCTD CMC dossier
+  assembly across FDA NDA, 505(b)(2), ANDA, and EMA MAA pathways.
+type: software
+authors:
+  - family-names: Modh
+    given-names: Harshvardhan
+    email: hbmodh@gmail.com
+    orcid: "https://orcid.org/0000-0001-7651-337X"
+repository-code: "https://github.com/Harsh9005/biopharm-to-fda-pipeline"
+license: MIT
+keywords:
+  - biopharmaceutics
+  - PBBM
+  - PBPK
+  - IVIVC
+  - dissolution
+  - virtual bioequivalence
+  - dissolution safe space
+  - CMC
+  - regulatory science
