@@ -34,8 +34,15 @@ from biopharm_to_fda.ivivc_engine import (
 from biopharm_to_fda.pbpk_pbbm import (
     PBBMParameters,
     PHYSIOLOGY_PRESETS,
+    _gastric_solubility,
+    _simulate_population_rk4_numpy,
     run_virtual_bioequivalence_sweep,
     simulate_pbbm_scipy,
+)
+from biopharm_to_fda.sensitivity import (
+    run_biopharmaceutics_psa,
+    run_global_lhs_psa,
+    run_local_oat_psa,
 )
 from biopharm_to_fda.scenarios import (
     export_pipeline_outputs,
@@ -224,5 +231,199 @@ def test_cmc_q1_q2_ich_m9_and_end_to_end_export(tmp_path: Path) -> None:
     written = export_pipeline_outputs(res, tmp_path)
     assert Path(written["pipeline_results_json"]).exists()
     assert Path(written["vbe_csv"]).exists()
+    assert Path(written["psa_tornado_csv"]).exists()
+    assert Path(written["psa_global_csv"]).exists()
     data = json.loads(Path(written["pipeline_results_json"]).read_text(encoding="utf-8"))
     assert set(data.keys()) == {"solubra_200_nce", "clearol_50_anda", "duramat_100_505b2"}
+
+
+def test_pbbm_exact_mass_conservation_and_ode_auc_agreement() -> None:
+    """Qualification-style accounting check: exact mass balance across all 10 states + ODE AUC."""
+    asd = PBBMParameters(
+        drug_name="MassCheckASD",
+        dose_mg=200.0,
+        solubility_gastric_fasted_mg_ml=0.45,
+        solubility_gastric_ppi_mg_ml=0.025,
+        solubility_fassif_cryst_mg_ml=0.04,
+        supersaturation_ratio=5.0,
+        precipitation_rate_per_h=0.45,
+        particle_d90_um=35.0,
+    )
+    er = PBBMParameters(
+        drug_name="MassCheckER",
+        dose_mg=100.0,
+        solubility_gastric_fasted_mg_ml=0.25,
+        solubility_gastric_ppi_mg_ml=0.25,
+        solubility_fassif_cryst_mg_ml=0.16,
+        release_rate_cap_per_h=0.32,
+        particle_d90_um=45.0,
+    )
+    for params, phys in (
+        (asd, PHYSIOLOGY_PRESETS["fasted"]),
+        (asd, PHYSIOLOGY_PRESETS["fed"]),
+        (asd, PHYSIOLOGY_PRESETS["ppi"]),
+        (er, PHYSIOLOGY_PRESETS["fasted"]),
+    ):
+        out = simulate_pbbm_scipy(params, phys, t_end_h=24.0, n_points=241)
+        assert out["mass_balance_max_abs_err_mg"] < 1e-7
+        assert out["mass_balance_rel_err"] < 1e-9
+        assert out["min_state_mg"] >= -1e-9
+        # Sum of end-of-horizon mass fractions must equal 100%
+        mb = out["mass_breakdown_end_pct"]
+        assert abs(sum(mb.values()) - 100.0) < 0.02
+        # Continuous ODE AUC integral and fine-grid trapezoidal NCA AUC must agree tightly
+        rel_auc_diff = abs(out["auc_0_t_ode_ng_h_ml"] - out["auc_0_t_ng_h_ml"]) / out["auc_0_t_ode_ng_h_ml"]
+        assert rel_auc_diff < 0.005
+
+
+def test_pbbm_analytical_wilkinson_shand_auc_inf_and_dose_linearity() -> None:
+    """Verify exact Wilkinson-Shand well-stirred Fh, analytical AUC_inf, and linear dose scaling."""
+    # High-solubility linear-sink BCS I probe with complete rapid absorption (no saturation, no precipitation)
+    sink_100 = PBBMParameters(
+        drug_name="SinkLinear100",
+        dose_mg=100.0,
+        solubility_gastric_fasted_mg_ml=200.0,
+        solubility_gastric_ppi_mg_ml=200.0,
+        solubility_fassif_cryst_mg_ml=200.0,
+        supersaturation_ratio=1.0,
+        precipitation_rate_per_h=0.0,
+        particle_d90_um=10.0,
+        peff_cm_s=8.0e-4,
+        fg_gut_availability=0.90,
+        fu_plasma=0.10,
+        cl_int_hepatic_l_h=150.0,
+        qh_hepatic_blood_flow_l_h=90.0,
+        vc_l=30.0,
+        vp_l=40.0,
+        q12_l_h=15.0,
+        cl_renal_l_h=2.0,
+    )
+    # 1. Analytical Wilkinson-Shand (1975) hepatic availability Fh = Qh / (Qh + fu * CLint)
+    expected_fh = 90.0 / (90.0 + 0.10 * 150.0)
+    assert abs(sink_100.hepatic_availability_fh() - expected_fh) < 1e-12
+
+    # 2. Simulate to near-infinity (120 h) and verify AUC_inf = (Dose * Fa * Fg * Fh / CL_tot) * 1000
+    phys = PHYSIOLOGY_PRESETS["fasted"]
+    out_100 = simulate_pbbm_scipy(sink_100, phys, t_end_h=120.0, n_points=1201)
+    fa_sim = out_100["fa_pct"] / 100.0
+    analytical_auc_inf = (
+        sink_100.dose_mg * fa_sim * sink_100.fg_gut_availability * expected_fh / sink_100.total_clearance_l_h()
+    ) * 1000.0
+    rel_err = abs(out_100["auc_0_t_ode_ng_h_ml"] - analytical_auc_inf) / analytical_auc_inf
+    assert rel_err < 0.01
+
+    # 3. Exact linear dose scaling (2x dose -> 2x Cmax and 2x AUC under sink conditions)
+    sink_200 = PBBMParameters(**{**sink_100.__dict__, "drug_name": "SinkLinear200", "dose_mg": 200.0})
+    out_200 = simulate_pbbm_scipy(sink_200, phys, t_end_h=120.0, n_points=1201)
+    assert abs((out_200["cmax_ng_ml"] / out_100["cmax_ng_ml"]) - 2.0) < 1e-4
+    assert abs((out_200["auc_0_t_ode_ng_h_ml"] / out_100["auc_0_t_ode_ng_h_ml"]) - 2.0) < 1e-4
+
+
+def test_pbbm_rk4_cross_solver_parity_and_step_convergence() -> None:
+    """Independent solver check: vectorized NumPy RK4 (and PyTorch if available) matches SciPy RK45."""
+    params = PBBMParameters(
+        drug_name="SolverParityASD",
+        dose_mg=200.0,
+        solubility_gastric_fasted_mg_ml=0.45,
+        solubility_gastric_ppi_mg_ml=0.025,
+        solubility_fassif_cryst_mg_ml=0.04,
+        supersaturation_ratio=5.0,
+        precipitation_rate_per_h=0.45,
+        particle_d90_um=35.0,
+        peff_cm_s=3.4e-4,
+    )
+    phys = PHYSIOLOGY_PRESETS["fasted"]
+    ref = simulate_pbbm_scipy(params, phys, t_end_h=24.0, n_points=481)
+
+    n = 1
+    z_nw = np.array([params.noyes_whitney_z_ml_per_mg_h()])
+    s_st = np.array([_gastric_solubility(params, phys)])
+    s_c = np.array([params.solubility_fassif_cryst_mg_ml * phys.bile_solubility_multiplier])
+    s_a = s_c * params.supersaturation_ratio
+    ka = np.array([(2.0 * params.peff_cm_s * 3600.0) / phys.intestinal_radius_cm])
+    f_fp = np.array([params.fg_gut_availability * params.hepatic_availability_fh()])
+    vc = np.array([params.vc_l])
+    k10 = np.array([params.total_clearance_l_h() / params.vc_l])
+    k12 = np.array([params.q12_l_h / params.vc_l])
+    k21 = np.array([params.q12_l_h / params.vp_l])
+    k_ge = np.array([phys.gastric_emptying_per_h])
+    k_si = np.array([phys.intestinal_transit_per_h])
+    v_st = np.array([phys.gastric_volume_ml])
+    v_si = np.array([phys.intestinal_volume_ml])
+    k_prec = np.array([params.precipitation_rate_per_h])
+
+    cm_coarse, auc_coarse = _simulate_population_rk4_numpy(
+        n, params.dose_mg, z_nw, s_st, s_c, s_a, ka, f_fp, k10, k12, k21, vc,
+        k_ge, k_si, v_st, v_si, k_prec, None, 24.0, 0.02,
+    )
+    cm_fine, auc_fine = _simulate_population_rk4_numpy(
+        n, params.dose_mg, z_nw, s_st, s_c, s_a, ka, f_fp, k10, k12, k21, vc,
+        k_ge, k_si, v_st, v_si, k_prec, None, 24.0, 0.005,
+    )
+    # Fine RK4 must match SciPy RK45 reference within 0.25%
+    assert abs(cm_fine[0] - ref["cmax_ng_ml"]) / ref["cmax_ng_ml"] < 0.0025
+    assert abs(auc_fine[0] - ref["auc_0_t_ode_ng_h_ml"]) / ref["auc_0_t_ode_ng_h_ml"] < 0.0025
+    # Step refinement from dt=0.02 -> 0.005 must converge smoothly
+    assert abs(auc_fine[0] - ref["auc_0_t_ode_ng_h_ml"]) <= abs(auc_coarse[0] - ref["auc_0_t_ode_ng_h_ml"]) + 1e-2
+
+
+def test_biopharmaceutics_psa_local_tornado_and_global_prcc() -> None:
+    """Verify directional physics, elasticities, risk tiering, and reproducible LHS PRCC."""
+    pbbm_ref = PBBMParameters(
+        drug_name="Solubra-200 ASD",
+        dose_mg=200.0,
+        solubility_gastric_fasted_mg_ml=0.45,
+        solubility_gastric_ppi_mg_ml=0.025,
+        solubility_fassif_cryst_mg_ml=0.04,
+        supersaturation_ratio=5.0,
+        precipitation_rate_per_h=0.45,
+        particle_d90_um=35.0,
+        peff_cm_s=3.4e-4,
+        fg_gut_availability=0.92,
+        fu_plasma=0.08,
+        cl_int_hepatic_l_h=140.0,
+        vc_l=32.0,
+        vp_l=58.0,
+        q12_l_h=16.0,
+    )
+    oat = run_local_oat_psa(pbbm_ref, PHYSIOLOGY_PRESETS["fasted"])
+    by_key = {r["parameter"]: r for r in oat["tornado_results"]}
+
+    # Larger particle D90, faster precipitation, and higher gastric pH (PPI) must reduce Cmax
+    assert by_key["particle_d90_um"]["cmax_at_high_pct_change"] < 0.0
+    assert by_key["particle_d90_um"]["elasticity_cmax"] < 0.0
+    assert by_key["precipitation_rate_per_h"]["cmax_at_high_pct_change"] < 0.0
+    assert by_key["gastric_ph"]["cmax_at_high_pct_change"] < 0.0
+    # Higher ASD supersaturation, FaSSIF solubility, and Peff must increase Cmax
+    assert by_key["supersaturation_ratio"]["cmax_at_high_pct_change"] > 0.0
+    assert by_key["solubility_fassif_cryst_mg_ml"]["cmax_at_high_pct_change"] > 0.0
+    assert by_key["peff_cm_s"]["cmax_at_high_pct_change"] > 0.0
+    assert all(r["risk_tier"] in {"HIGH", "MODERATE", "LOW"} for r in oat["tornado_results"])
+
+    # Global LHS PRCC must be reproducible across identical seeds and bounded in [-1, 1]
+    gl1 = run_global_lhs_psa(pbbm_ref, n_samples=160, seed=42, device="cpu")
+    gl2 = run_global_lhs_psa(pbbm_ref, n_samples=160, seed=42, device="cpu")
+    assert gl1["global_sensitivity"] == gl2["global_sensitivity"]
+    prcc_map = {r["parameter"]: r for r in gl1["global_sensitivity"]}
+    assert -1.0 <= prcc_map["particle_d90_um"]["prcc_cmax"] < 0.0
+    assert 0.0 < prcc_map["supersaturation_ratio"]["prcc_cmax"] <= 1.0
+    assert 0.0 <= gl1["joint_within_80_125_pct"] <= 100.0
+
+
+def test_combined_biopharmaceutics_psa_flags_high_risk_cmas() -> None:
+    """Combined PSA wrapper must flag at least one HIGH-risk CMA for a DCS IIb ASD tablet."""
+    pbbm_ref = PBBMParameters(
+        drug_name="Solubra-200 ASD",
+        dose_mg=200.0,
+        solubility_gastric_fasted_mg_ml=0.45,
+        solubility_gastric_ppi_mg_ml=0.025,
+        solubility_fassif_cryst_mg_ml=0.04,
+        supersaturation_ratio=5.0,
+        precipitation_rate_per_h=0.45,
+        particle_d90_um=35.0,
+        peff_cm_s=3.4e-4,
+    )
+    psa = run_biopharmaceutics_psa(pbbm_ref, n_lhs_samples=120, seed=7, device="cpu")
+    assert len(psa["high_risk_attributes"]) >= 1
+    assert len(psa["local_oat"]["tornado_results"]) == 7
+    assert len(psa["global_lhs"]["global_sensitivity"]) == 7

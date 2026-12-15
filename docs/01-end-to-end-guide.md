@@ -115,6 +115,12 @@ Using that seven-state PBBM solver, each VBE sweep tests variants of D90 or rele
 
 That continuous 80–125% passing band defines the Dissolution Safe Space, also known as a Clinically Relevant Specification (CRS) [1]–[5], [10]. On Solubra-200, VBE shows that batches with D90 from 10 to 55 µm stay bioequivalent. At 80 µm, the Cmax lower 90% CI drops to 78.9% and fails. That result gives CMC teams a science-backed commercial cap even when an aggressive QC test flags f2 < 50.
 
+### Biopharmaceutics risk sensitivity and numerical verification
+
+To rank which product traits truly govern clinical risk, `sensitivity.py` pairs local one-at-a-time tornado checks with a 1,000-sample global Latin Hypercube (LHS) sweep [1], [4], [9], [20], [24], [33]. Local sweeps test each Critical Material Attribute (CMA) against the 80–125% bioequivalence window, flagging Particle D90 and ASD spring ratio as high-risk formulation controls on Solubra-200. Global Partial Rank Correlation Coefficients (PRCC) show how crystalline FaSSIF solubility becomes a major third driver when multiple traits shift together.
+
+Every PBBM solver run also passes strict numerical accounting checks inside `tests/test_pipeline.py`. Three irreversible mass sinks close the exact 10-state mass balance to `1.14e-13 mg` across a 200 mg dose. Automated tests verify Wilkinson–Shand well-stirred `Fh` and analytical `AUC_inf`, exact linear dose scaling under sink conditions, continuous ODE exposure integration, and cross-solver parity between batched RK4 and SciPy RK45.
+
 ---
 
 ## Stage 7. Automated Module 3 eCTD CMC data package

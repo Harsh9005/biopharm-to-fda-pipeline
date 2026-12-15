@@ -81,6 +81,14 @@ def main() -> int:
         if "vbe_safe_space" in res:
             v = res["vbe_safe_space"]
             print(f"  VBE SafeSpace : {v['sweep_axis']} in [{v['safe_space_min']}, {v['safe_space_max']}] ({v['n_passing_variants']}/{v['n_total_variants']} pass, backend={v['compute_backend']})")
+        if "psa_risk_assessment" in res:
+            psa = res["psa_risk_assessment"]
+            top = psa["local_oat"]["tornado_results"][0]
+            gl = psa["global_lhs"]
+            print(f"  PSA Risk      : top_driver={top['short_label']} (Cmax span={top['cmax_total_span_pct']}%, HIGH={len(psa['high_risk_attributes'])}, LHS={gl['n_lhs_samples']}, joint_BE={gl['joint_within_80_125_pct']}%)")
+        if "pbbm_profiles" in res:
+            mb = res["pbbm_profiles"]["fasted_asd"]
+            print(f"  ODE Audit     : max_mass_err={mb['mass_balance_max_abs_err_mg']} mg, AUC_trapz={mb['auc_0_t_ng_h_ml']} vs AUC_ode={mb['auc_0_t_ode_ng_h_ml']} ng*h/mL")
         print(f"  ICH M9 Waiver : {res['ich_m9']['ich_m9_biowaiver_eligible']}")
         print(f"  Pathway       : {reg['fda_pathway']}")
 

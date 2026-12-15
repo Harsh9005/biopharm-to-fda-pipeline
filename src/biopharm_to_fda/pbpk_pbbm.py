@@ -151,10 +151,16 @@ def simulate_pbbm_scipy(
     physiology: PhysiologyState = PHYSIOLOGY_PRESETS["fasted"],
     t_end_h: float = 24.0,
     n_points: int = 241,
+    rtol: float = 1e-8,
+    atol: float = 1e-11,
 ) -> Dict[str, object]:
     """Reference SciPy RK45 integration of the 7-state oral PBBM + 2-comp PBPK ODE system.
 
-    States y = [A_solid_st, A_diss_st, A_solid_si, A_diss_si, A_prec_si, A_central, A_periph] (mg).
+    States (11 total):
+      0..6  Reversible drug amounts (mg): [A_solid_st, A_diss_st, A_solid_si, A_diss_si,
+            A_prec_si, A_central, A_periph]
+      7..9  Irreversible mass-balance sinks (mg): [A_feces_loss, A_first_pass_loss, A_sys_elim]
+      10    Continuous exposure integral (ng*h/mL): dAUC/dt = (A_central / Vc) * 1000
     """
     t_eval = np.linspace(0.0, t_end_h, n_points)
     z_nw = params.noyes_whitney_z_ml_per_mg_h()
@@ -176,7 +182,7 @@ def simulate_pbbm_scipy(
     k_rel_cap = params.release_rate_cap_per_h
 
     def rhs(_t: float, y: np.ndarray) -> np.ndarray:
-        a_sol_st, a_dis_st, a_sol_si, a_dis_si, a_prec_si, a_cen, a_per = np.maximum(y, 0.0)
+        a_sol_st, a_dis_st, a_sol_si, a_dis_si, a_prec_si, a_cen, a_per = np.maximum(y[:7], 0.0)
         c_st = a_dis_st / v_st
         c_si = a_dis_si / v_si
 
@@ -206,19 +212,45 @@ def simulate_pbbm_scipy(
         da_prec_si = r_prec_si - r_rediss_prec - k_si * a_prec_si
         da_cen = f_first_pass * r_abs - (k10 + k12) * a_cen + k21 * a_per
         da_per = k12 * a_cen - k21 * a_per
-        return np.array([da_sol_st, da_dis_st, da_sol_si, da_dis_si, da_prec_si, da_cen, da_per])
 
-    y0 = np.array([params.dose_mg, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=float)
-    sol = solve_ivp(rhs, (0.0, t_end_h), y0, method="RK45", t_eval=t_eval, rtol=1e-6, atol=1e-9)
+        # Irreversible sinks closing exact mass balance: sum(dy[0:10]) == 0 identically
+        da_feces = k_si * (a_sol_si + a_dis_si + a_prec_si)
+        da_fp_loss = (1.0 - f_first_pass) * r_abs
+        da_sys_elim = k10 * a_cen
+
+        # Exact continuous plasma exposure integral (ng*h/mL), excluded from mass balance
+        d_auc_ode = (a_cen / params.vc_l) * 1000.0
+
+        return np.array([
+            da_sol_st, da_dis_st, da_sol_si, da_dis_si, da_prec_si,
+            da_cen, da_per, da_feces, da_fp_loss, da_sys_elim, d_auc_ode,
+        ])
+
+    y0 = np.zeros(11, dtype=float)
+    y0[0] = params.dose_mg
+    sol = solve_ivp(rhs, (0.0, t_end_h), y0, method="RK45", t_eval=t_eval, rtol=rtol, atol=atol)
 
     conc_ng_ml = (np.maximum(sol.y[5], 0.0) / params.vc_l) * 1000.0
     cmax_idx = int(np.argmax(conc_ng_ml))
     auc_0_t = _trapz(conc_ng_ml, sol.t)
+    auc_0_t_ode = float(sol.y[10, -1])
 
-    # Fraction absorbed into gut wall (integral of ka * A_diss_si / Dose)
-    absorbed_mg = _trapz(ka_per_h * np.maximum(sol.y[3], 0.0), sol.t)
-    fa_pct = min(100.0, (absorbed_mg / params.dose_mg) * 100.0)
+    # Exact mass balance audit across all 10 mass states at every evaluated time point
+    total_mass_series = np.sum(sol.y[:10, :], axis=0)
+    mass_abs_err = float(np.max(np.abs(total_mass_series - params.dose_mg)))
+    mass_rel_err = mass_abs_err / max(params.dose_mg, 1e-12)
+    min_state_mg = float(np.min(sol.y[:10, :]))
+
+    # Exact ODE-integrated mass absorbed across gut wall: systemic remaining + eliminated + first-pass loss
+    absorbed_mg = float(sol.y[5, -1] + sol.y[6, -1] + sol.y[8, -1] + sol.y[9, -1])
+    fa_pct = min(100.0, max(0.0, (absorbed_mg / params.dose_mg) * 100.0))
     precip_peak_pct = (float(np.max(sol.y[4])) / params.dose_mg) * 100.0
+
+    end_gi_pct = float(np.sum(sol.y[:5, -1]) / params.dose_mg * 100.0)
+    end_sys_pct = float(np.sum(sol.y[5:7, -1]) / params.dose_mg * 100.0)
+    end_feces_pct = float(sol.y[7, -1] / params.dose_mg * 100.0)
+    end_fp_pct = float(sol.y[8, -1] / params.dose_mg * 100.0)
+    end_elim_pct = float(sol.y[9, -1] / params.dose_mg * 100.0)
 
     return {
         "drug_name": params.drug_name,
@@ -229,9 +261,20 @@ def simulate_pbbm_scipy(
         "cmax_ng_ml": round(float(conc_ng_ml[cmax_idx]), 3),
         "tmax_h": round(float(sol.t[cmax_idx]), 3),
         "auc_0_t_ng_h_ml": round(float(auc_0_t), 3),
+        "auc_0_t_ode_ng_h_ml": round(auc_0_t_ode, 3),
         "fa_pct": round(float(fa_pct), 2),
         "fh_pct": round(float(params.hepatic_availability_fh() * 100.0), 2),
         "peak_precipitated_pct": round(float(precip_peak_pct), 2),
+        "mass_balance_max_abs_err_mg": float(f"{mass_abs_err:.3e}"),
+        "mass_balance_rel_err": float(f"{mass_rel_err:.3e}"),
+        "min_state_mg": float(f"{min_state_mg:.3e}"),
+        "mass_breakdown_end_pct": {
+            "gi_remaining_pct": round(end_gi_pct, 3),
+            "systemic_remaining_pct": round(end_sys_pct, 3),
+            "feces_unabsorbed_pct": round(end_feces_pct, 3),
+            "first_pass_loss_pct": round(end_fp_pct, 3),
+            "systemic_eliminated_pct": round(end_elim_pct, 3),
+        },
     }
 
 

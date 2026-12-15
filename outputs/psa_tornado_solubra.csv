@@ -1,0 +1,8 @@
+parameter,short_label,domain,units,low_value,base_value,high_value,cmax_at_low_pct_change,cmax_at_high_pct_change,auc_at_low_pct_change,auc_at_high_pct_change,cmax_total_span_pct,auc_total_span_pct,elasticity_cmax,elasticity_auc,breaches_be_80_125,risk_tier
+peff_cm_s,Permeability Peff,GI Physiology,cm/s,0.00017,0.00034,0.000544,-34.7,24.88,-22.57,12.19,59.59,34.76,0.5358,0.2919,1,HIGH
+particle_d90_um,Particle D90,CMA / Formulation,um,15.0,35.0,110.0,5.89,-26.75,5.88,-14.99,32.65,20.87,-0.1637,-0.0951,1,HIGH
+supersaturation_ratio,ASD spring ratio,CMA / Formulation,fold,2.0,5.0,7.5,-22.05,4.43,-9.31,1.38,26.48,10.7,0.182,0.0539,1,HIGH
+precipitation_rate_per_h,Precipitation k_prec,CMA / Formulation,1/h,0.1575,0.45,1.125,7.47,-13.33,6.8,-11.11,20.81,17.91,-0.1061,-0.0927,0,MODERATE
+solubility_fassif_cryst_mg_ml,FaSSIF solubility,CMA / Formulation,mg/mL,0.02,0.04,0.08,-7.85,9.4,-6.67,7.16,17.26,13.83,0.1698,0.11,0,LOW
+gastric_emptying_per_h,Gastric emptying,GI Physiology,1/h,1.0,4.0,6.0,-18.67,-1.55,4.84,-1.29,17.12,6.13,0.0004,-0.0313,0,MODERATE
+gastric_ph,Gastric pH (PPI),GI Physiology,pH,1.2,1.6,6.0,0.0,-16.55,0.0,-8.17,16.55,8.17,-0.0286,-0.011,0,MODERATE

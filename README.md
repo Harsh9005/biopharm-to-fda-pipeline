@@ -1,6 +1,9 @@
 # Biopharmaceutics to FDA Pipeline (`biopharm-to-fda-pipeline`)
 
-This open-source Python toolset and offline browser explorer map an oral drug from early solubility screening to FDA and EMA market approval. It connects preformulation `BCS` and `DCS` checks, biorelevant dissolution testing, and quality stats. Those automated stats cover `USP <711>`, `f1`/`f2`, and `BCa` bootstrap tests. The code then links lab data to `Level A IVIVC`, GPU `PBPK`/`PBBM` virtual bioequivalence, and Module 3 eCTD CMC drafts.
+[![CI](https://github.com/Harsh9005/biopharm-to-fda-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Harsh9005/biopharm-to-fda-pipeline/actions/workflows/ci.yml)
+[![Live Explorer](https://img.shields.io/badge/Live_Explorer-GitHub_Pages-0b5cab)](https://harsh9005.github.io/biopharm-to-fda-pipeline/)
+
+This open-source Python toolset and offline browser explorer map an oral drug from early solubility screening to FDA and EMA market approval. It connects preformulation `BCS` and `DCS` checks, biorelevant dissolution testing, and quality stats. Those automated stats cover `USP <711>`, `f1`/`f2`, and `BCa` bootstrap tests. The code then links lab data to `Level A IVIVC`, GPU `PBPK`/`PBBM` virtual bioequivalence, biopharmaceutics risk sensitivity (`PSA`), and Module 3 eCTD CMC drafts.
 
 Oral drug work involves dozens of handoffs across preformulation, lab chemistry, pharmacometrics, and CMC teams. Those handoffs often live in separate spreadsheets and closed vendor tools. This codebase brings all eight stages into one clear, runnable Python pipeline. All rules and equations rest on 35 verified peer-reviewed studies `[1]`–`[35]` and two live-checked US drug labels `[O1]`, `[O2]`.
 
@@ -43,19 +46,20 @@ flowchart LR
 
 ## What is automated in Python (`src/biopharm_to_fda/`)
 
-Five Python modules inside `src/biopharm_to_fda/` run the math, stats, modeling, and CMC drafting steps from the flowchart above.
+Six Python modules inside `src/biopharm_to_fda/` run the math, stats, modeling, risk sensitivity, and CMC drafting steps from the flowchart above.
 
 | Stage | Module | Automated calculations and regulatory checks | Grounded literature |
 |---|---|---|---|
 | 1 & 2 | [bcs_dcs.py](src/biopharm_to_fda/bcs_dcs.py) | ICH M9 BCS (`Do`, `fa`/`Peff`), Butler–Dressman DCS (`D/S`, `An`, `Dn`, `SLAD`, Class `IIa` vs. `IIb` split), enabling formulation router, apparatus selector, food/PPI/NTI risk flags | `[11]`, `[14]`, `[21]`, `[26]`, `[28]`, `[35]` |
 | 4 | [dissolution_qc.py](src/biopharm_to_fda/dissolution_qc.py) | `USP <711>` staged `S1`/`S2`/`S3`/`OOS` evaluator, Moore–Flanner `f1`/`f2` with all five FDA/EMA guardrails, 5,000-resample Bias-Corrected and Accelerated (`BCa`) bootstrapped `f2` (`90% CI`), AICc kinetic fitting (`Weibull`, `First-Order`, `Higuchi`, `Peppas`) | `[6]`, `[7]`, `[18]`, `[29]`, `[31]` |
 | 5 | [ivivc_engine.py](src/biopharm_to_fda/ivivc_engine.py) | IVIVC Level decision tree (`Level A`, `Multiple C`, `C`, `Direct PBBM`), Wagner–Nelson deconvolution, Levy time-scaled Level A correlation, numerical 1-compartment convolution, FDA 1997 `%PE` internal (`≤ 10%` mean, `≤ 15%` individual) and external (`≤ 10%`) audit | `[8]`, `[13]`, `[19]`, `[34]` |
-| 6 | [pbpk_pbbm.py](src/biopharm_to_fda/pbpk_pbbm.py) | 7-state mechanistic GI PBBM + 2-compartment systemic PBPK (Noyes–Whitney `D90`, ASD supersaturation and precipitation, Fasted/Fed/PPI physiology), SciPy RK45 reference solver, PyTorch CUDA / NumPy vectorized Monte Carlo Virtual Bioequivalence (`VBE`) mapping `80–125%` Dissolution Safe Space (`CRS`) | `[1]`–`[5]`, `[9]`, `[10]`, `[15]`–`[17]`, `[20]`, `[23]`–`[25]`, `[32]`, `[33]` |
+| 6 | [pbpk_pbbm.py](src/biopharm_to_fda/pbpk_pbbm.py) | 7-state mechanistic GI PBBM + 2-compartment systemic PBPK with exact 10-state mass-balance audit and ODE `AUC` state, SciPy RK45 reference solver, PyTorch CUDA / NumPy vectorized Monte Carlo Virtual Bioequivalence (`VBE`) mapping `80–125%` Dissolution Safe Space (`CRS`) | `[1]`–`[5]`, `[9]`, `[10]`, `[15]`–`[17]`, `[20]`, `[23]`–`[25]`, `[32]`, `[33]` |
+| 6 | [sensitivity.py](src/biopharm_to_fda/sensitivity.py) | Biopharmaceutics Parameter Sensitivity Analysis (`PSA`) with local OAT tornado, central-difference elasticities, 1,000-sample global LHS `PRCC` rank correlation, and automated `HIGH`/`MODERATE`/`LOW` CMA risk tiering | `[1]`, `[4]`, `[9]`, `[20]`, `[24]`, `[33]` |
 | 7 & 8 | [cmc_regulatory.py](src/biopharm_to_fda/cmc_regulatory.py) | `ICH M9` BCS biowaiver checker (Class I and III across pH 1.2, 4.5, 6.8), `Q1/Q2 ±5%` excipient comparator, FDA (`NDA 505(b)(1)`, `505(b)(2)`, `ANDA 505(j)`) and EMA `MAA` pathway router, automated Module 3 eCTD (`3.2.P.2`, `3.2.P.5.2/5.3`, `3.2.P.5.6`) dossier writer | `[2]`, `[9]`, `[22]`, `[30]`, `[O1]`, `[O2]` |
 
 ### Keeping PBPK, PBBM, and PopPK separate
 
-Inside those five automated Python modules, teams often mix up three different modeling families. This codebase keeps those three modeling tools strictly separate so each answers its own regulatory question.
+Inside those six automated Python modules, teams often mix up three different modeling families. This codebase keeps those three modeling tools strictly separate so each answers its own regulatory question.
 
 - **PBPK** models whole-body organs, blood flows, enzymes, and transporters in tools such as Simcyp and PK-Sim to answer drug-drug interaction, organ-impairment, and first-in-human scaling questions `[3]`, `[9]`.
 - **PBBM** is a gut-focused form of PBPK that links particle size, solubility, supersaturation, precipitation, and tablet dissolution directly to blood exposure in tools such as GastroPlus, Simcyp, and `pbpk_pbbm.py`, building a Dissolution Safe Space and Clinically Relevant Specifications (`CRS`) that can justify batches when `f2 < 50` `[1]`, `[2]`, `[4]`, `[33]`.
@@ -65,7 +69,7 @@ Inside those five automated Python modules, teams often mix up three different m
 
 ## Three worked end-to-end benchmark scenarios
 
-To show how all five automated modules work together on real modeling questions, this codebase ships with three open synthetic test drugs. None of these benchmark drugs use proprietary sponsor data. You can run `python3 run_pipeline.py` to build every CSV table, JSON file, and Module 3 eCTD draft in [outputs/](outputs/).
+To show how all six automated modules work together on real modeling questions, this codebase ships with three open synthetic test drugs. None of these benchmark drugs use proprietary sponsor data. You can run `python3 run_pipeline.py` to build every CSV table, JSON file, and Module 3 eCTD draft in [outputs/](outputs/).
 
 | Scenario | BCS / DCS Class | Dissolution QC & `USP <711>` | Clinical Modeling & Safe Space (`N = 2,000`, RTX 3080) | Regulatory Approval Route |
 |---|---|---|---|---|
@@ -79,11 +83,18 @@ To show how all five automated modules work together on real modeling questions,
 ![Level A IVIVC, mechanistic PBBM physiology shifts, and virtual bioequivalence safe space](figures/fig3-ivivc-pbbm-safespace.png)
 *Figure 3. Stage 5 and Stage 6 benchmark plots drawn from `outputs/*.csv` (`figure_qc.py` PASS across F16–F30). Panel (a) plots `Duramat-100 ER` Level A Wagner–Nelson IVIVC across three internal batches and one external batch. All prediction errors stay at `%PE ≤ 3.5%` under the FDA `10%` cutoff. Panel (b) compares `Solubra-200` PBBM blood curves for ASD against crystalline drug under fasting, high-fat meal, and PPI states. Panel (c) plots the 2,000-subject CUDA virtual bioequivalence sweep that sets the commercial `D90 ≤ 55 µm` safe limit inside `80–125%` bounds.*
 
+### Biopharmaceutics risk sensitivity and ODE verification
+
+To guide phase-appropriate CMC control strategies, [sensitivity.py](src/biopharm_to_fda/sensitivity.py) runs local one-at-a-time (`OAT`) tornado sweeps and 1,000-sample global Latin Hypercube (`LHS`) rank correlations on `Solubra-200`. Among controllable formulation traits, `Particle D90` and `ASD spring ratio` cross the `80–125%` bioequivalence bounds locally, while `FaSSIF solubility` rises to the third global driver (`PRCC = +0.718` for `Cmax`, `+0.800` for `AUC`) under combined drift. Every ODE run is also checked by [test_pipeline.py](tests/test_pipeline.py) (`12/12` passing in CI) for exact 10-state mass conservation (`max_mass_err = 1.14e-13 mg`), Wilkinson–Shand analytical `Fh` and `AUC_inf` agreement, dose linearity, and cross-solver parity between batched RK4 and SciPy RK45.
+
+![Biopharmaceutics parameter sensitivity analysis tornado and global LHS PRCC](figures/fig4-biopharm-risk-psa.png)
+*Figure 4. Stage 6 biopharmaceutics risk assessment bound to `outputs/psa_tornado_solubra.csv` and `outputs/psa_global_spearman_solubra.csv` (`figure_qc.py` PASS across F16–F30). Panel (a) ranks local `Cmax` shifts across seven formulation and physiological inputs against the `80–125%` bioequivalence band (`-20%` to `+25%`). Panel (b) shows 1,000-sample global LHS Partial Rank Correlation Coefficients (`PRCC`) for `Cmax` and `AUC` computed on RTX 3080.*
+
 ---
 
 ## Quick start and reproducibility
 
-The commands below install the Python packages, run all three benchmark drugs, execute the verification tests, and build all three figures.
+The commands below install the Python packages, run all three benchmark drugs, execute the 12 verification tests, and build all four figures.
 
 ```bash
 git clone https://github.com/Harsh9005/biopharm-to-fda-pipeline.git
@@ -93,13 +104,14 @@ pip install -r requirements.txt
 # Run all three end-to-end scenarios (automatically uses CUDA GPU if PyTorch CUDA is installed, else CPU)
 python3 run_pipeline.py --n-subjects 2000 --device auto
 
-# Run the complete unit and physics verification suite (7 tests covering every stage)
+# Run the complete unit, mass-balance, analytical, and PSA verification suite (12 tests)
 pytest -v
 
-# Regenerate all three publication figures (PNG, PDF, SVG)
+# Regenerate all four publication figures (PNG, PDF, SVG)
 python3 figures/scripts/make_fig1_architecture.py
 python3 figures/scripts/make_fig2_bcs_dissolution.py
 python3 figures/scripts/make_fig3_ivivc_pbbm.py
+python3 figures/scripts/make_fig4_psa_risk.py
 ```
 
 ---
@@ -118,10 +130,12 @@ biopharm-to-fda-pipeline/
 │   ├── bcs_dcs.py                     # Stage 1 & 2: BCS, DCS, SLAD, formulation routing
 │   ├── dissolution_qc.py              # Stage 4: USP <711>, f1/f2 guardrails, BCa bootstrap, kinetics
 │   ├── ivivc_engine.py                # Stage 5: Level A Wagner-Nelson IVIVC & FDA %PE audit
-│   ├── pbpk_pbbm.py                   # Stage 6: 7-state GI PBBM + 2-comp PBPK + CUDA/CPU VBE
+│   ├── pbpk_pbbm.py                   # Stage 6: 7-state GI PBBM + 2-comp PBPK + mass-balance + CUDA VBE
+│   ├── sensitivity.py                 # Stage 6: Biopharmaceutics PSA (local OAT tornado + global LHS PRCC)
 │   ├── cmc_regulatory.py              # Stage 7 & 8: ICH M9, Q1/Q2, pathway router, Module 3 draft
 │   └── scenarios.py                   # 3 open synthetic benchmark drugs & CSV/JSON exporters
-├── tests/test_pipeline.py             # Automated unit & physics tests (7/7 passing)
+├── tests/test_pipeline.py             # Automated unit, mass-balance, analytical & PSA tests (12/12 passing)
+├── .github/workflows/ci.yml           # GitHub Actions CI across Python 3.11 and 3.12
 ├── docs/
 │   ├── 01-end-to-end-guide.md         # Plain-language step-by-step handbook with equations
 │   └── end-to-end-flowchart.md        # Full Mermaid architecture and automation matrix

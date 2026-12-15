@@ -49,6 +49,7 @@ from .pbpk_pbbm import (
     run_virtual_bioequivalence_sweep,
     simulate_pbbm_scipy,
 )
+from .sensitivity import run_biopharmaceutics_psa
 
 
 def _synth_dissolution_units(
@@ -168,6 +169,16 @@ def run_solubra_200_nce(n_virtual_subjects: int = 1000, device: str = "auto") ->
         device=device,
     )
 
+    # Biopharmaceutics Parameter Sensitivity Analysis (Local OAT Tornado + Global LHS PRCC)
+    n_lhs = max(250, min(n_virtual_subjects, 1000))
+    psa_risk = run_biopharmaceutics_psa(
+        base_params=pbbm_ref,
+        base_physiology=PHYSIOLOGY_PRESETS["fasted"],
+        n_lhs_samples=n_lhs,
+        seed=2026,
+        device=device,
+    )
+
     ich_m9 = evaluate_ich_m9_biowaiver(
         bcs_class=cls.bcs_class,
         dosage_form="IR",
@@ -208,6 +219,7 @@ def run_solubra_200_nce(n_virtual_subjects: int = 1000, device: str = "auto") ->
             "fasted_crystalline": pk_fasted_cryst,
         },
         "vbe_safe_space": vbe_safe_space,
+        "psa_risk_assessment": psa_risk,
         "ich_m9": ich_m9,
         "regulatory": reg,
         "cmc_markdown": cmc_md,
@@ -578,5 +590,48 @@ def export_pipeline_outputs(
                 int(bool(row["be_pass_overall"])),
             ])
     written["vbe_csv"] = str(vbe_csv)
+
+    # 7. CSV 6 & 7: Solubra-200 Biopharmaceutics Parameter Sensitivity Analysis (Local Tornado + Global LHS PRCC) for Figure 4
+    psa = results["solubra_200_nce"].get("psa_risk_assessment")
+    if psa:
+        tornado_csv = out_dir / "psa_tornado_solubra.csv"
+        with tornado_csv.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow([
+                "parameter", "short_label", "domain", "units",
+                "low_value", "base_value", "high_value",
+                "cmax_at_low_pct_change", "cmax_at_high_pct_change",
+                "auc_at_low_pct_change", "auc_at_high_pct_change",
+                "cmax_total_span_pct", "auc_total_span_pct",
+                "elasticity_cmax", "elasticity_auc",
+                "breaches_be_80_125", "risk_tier",
+            ])
+            for row in psa["local_oat"]["tornado_results"]:
+                w.writerow([
+                    row["parameter"], row["short_label"], row["domain"], row["units"],
+                    row["low_value"], row["base_value"], row["high_value"],
+                    row["cmax_at_low_pct_change"], row["cmax_at_high_pct_change"],
+                    row["auc_at_low_pct_change"], row["auc_at_high_pct_change"],
+                    row["cmax_total_span_pct"], row["auc_total_span_pct"],
+                    row["elasticity_cmax"], row["elasticity_auc"],
+                    int(bool(row["breaches_be_80_125"])), row["risk_tier"],
+                ])
+        written["psa_tornado_csv"] = str(tornado_csv)
+
+        global_csv = out_dir / "psa_global_spearman_solubra.csv"
+        with global_csv.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow([
+                "parameter", "short_label", "domain",
+                "spearman_cmax", "spearman_auc",
+                "prcc_cmax", "prcc_auc", "abs_prcc_cmax",
+            ])
+            for row in psa["global_lhs"]["global_sensitivity"]:
+                w.writerow([
+                    row["parameter"], row["short_label"], row["domain"],
+                    row["spearman_cmax"], row["spearman_auc"],
+                    row["prcc_cmax"], row["prcc_auc"], row["abs_prcc_cmax"],
+                ])
+        written["psa_global_csv"] = str(global_csv)
 
     return written
